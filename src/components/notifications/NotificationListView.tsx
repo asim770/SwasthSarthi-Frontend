@@ -62,11 +62,11 @@ export function NotificationListView() {
           setUnreadCount(0);
         }
       }
-    } catch (err) {
+    } catch (err: any) {
       if (activeUserIdRef.current === currentUserId) {
         setNotifications([]);
         setUnreadCount(0);
-        console.warn("Could not load notifications from API:", err);
+        setError(err instanceof Error ? err.message : "Unable to load notifications. Please try again.");
       }
     } finally {
       if (activeUserIdRef.current === currentUserId) {
@@ -91,38 +91,47 @@ export function NotificationListView() {
   }, [loadNotifications]);
 
   const handleMarkOne = async (id: string) => {
+    const target = notifications.find((n) => n.notificationId === id || n._id === id);
+    setError(null);
     try {
       await markNotificationRead(id);
-    } catch (err) {
-      console.error("Failed to mark notification read", err);
+      setNotifications((prev) =>
+        prev.map((n) => (n.notificationId === id ? { ...n, isRead: true } : n))
+      );
+      if (target && !target.isRead) {
+        setUnreadCount((prev) => Math.max(0, prev - 1));
+      }
+      window.dispatchEvent(new CustomEvent("swaasthsaarthi-notification-update"));
+    } catch (err: any) {
+      setError(err instanceof Error ? err.message : "Failed to mark notification read.");
     }
-    setNotifications((prev) =>
-      prev.map((n) => (n.notificationId === id ? { ...n, isRead: true } : n))
-    );
-    setUnreadCount((prev) => Math.max(0, prev - 1));
-    window.dispatchEvent(new CustomEvent("swaasthsaarthi-notification-update"));
   };
 
   const handleDismiss = async (id: string) => {
+    const target = notifications.find((n) => n.notificationId === id || n._id === id);
+    setError(null);
     try {
       await deleteNotificationItem(id);
-    } catch (err) {
-      console.error("Failed to dismiss notification", err);
+      setNotifications((prev) => prev.filter((n) => n.notificationId !== id && n._id !== id));
+      if (target && !target.isRead) {
+        setUnreadCount((prev) => Math.max(0, prev - 1));
+      }
+      window.dispatchEvent(new CustomEvent("swaasthsaarthi-notification-update"));
+    } catch (err: any) {
+      setError(err instanceof Error ? err.message : "Failed to dismiss notification.");
     }
-    setNotifications((prev) => prev.filter((n) => n.notificationId !== id && n._id !== id));
-    setUnreadCount((prev) => Math.max(0, prev - 1));
-    window.dispatchEvent(new CustomEvent("swaasthsaarthi-notification-update"));
   };
 
   const handleMarkAll = async () => {
+    setError(null);
     try {
       await markAllNotificationsRead();
-    } catch (err) {
-      console.error("Failed to mark all as read", err);
+      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+      setUnreadCount(0);
+      window.dispatchEvent(new CustomEvent("swaasthsaarthi-notification-update"));
+    } catch (err: any) {
+      setError(err instanceof Error ? err.message : "Failed to mark all notifications as read.");
     }
-    setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
-    setUnreadCount(0);
-    window.dispatchEvent(new CustomEvent("swaasthsaarthi-notification-update"));
   };
 
   const getCategoryIcon = (cat: NotificationCategory) => {

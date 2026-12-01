@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Dialog } from "../ui/Dialog";
 import { Button } from "../ui/Button";
 import { Badge } from "../ui/Badge";
@@ -12,6 +12,7 @@ import {
   Code,
   Sparkles,
 } from "lucide-react";
+import { fetchFhirBundle } from "../../api/client";
 import type { TimelineRecordItem } from "../../types/api";
 
 interface FhirResourceModalProps {
@@ -35,11 +36,38 @@ export const FhirResourceModal: React.FC<FhirResourceModalProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<"clinical" | "fhir" | "provenance">("clinical");
   const [copied, setCopied] = useState<boolean>(false);
+  const [liveFhirBundle, setLiveFhirBundle] = useState<Record<string, unknown> | null>(null);
+  const [loadingBundle, setLoadingBundle] = useState<boolean>(false);
+
+  useEffect(() => {
+    let active = true;
+    const bundleId = record?.bundleId;
+    if (!bundleId) {
+      setLiveFhirBundle(null);
+      return;
+    }
+    setLoadingBundle(true);
+    fetchFhirBundle(bundleId)
+      .then((bundle) => {
+        if (active && bundle && typeof bundle === "object") {
+          setLiveFhirBundle(bundle as Record<string, unknown>);
+        }
+      })
+      .catch(() => {
+        if (active) setLiveFhirBundle(null);
+      })
+      .finally(() => {
+        if (active) setLoadingBundle(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [record?.bundleId]);
 
   if (!record) return null;
 
-  // Synthesize clean FHIR R4 JSON structure for demonstration view
-  const fhirPayload = {
+  // Fallback structured preview when no live backend Bundle is returned
+  const fallbackFhirPayload = {
     resourceType: record.resourceType,
     id: record.rawResourceId || record.recordId,
     meta: {
@@ -70,6 +98,8 @@ export const FhirResourceModal: React.FC<FhirResourceModalProps> = ({
     ],
     details: record.details || {},
   };
+
+  const fhirPayload = liveFhirBundle || fallbackFhirPayload;
 
   const handleCopyJson = () => {
     navigator.clipboard.writeText(JSON.stringify(fhirPayload, null, 2));
@@ -210,7 +240,16 @@ export const FhirResourceModal: React.FC<FhirResourceModalProps> = ({
           {activeTab === "fhir" && (
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs text-[#69655E] font-mono">
-                <span>HL7 FHIR Release 4 JSON Representation</span>
+                <div className="flex items-center gap-2">
+                  <span>HL7 FHIR Release 4 JSON Representation</span>
+                  <Badge variant={liveFhirBundle ? "success" : "neutral"} size="sm">
+                    {loadingBundle
+                      ? "Loading..."
+                      : liveFhirBundle
+                      ? "Live Backend FHIR R4 Bundle"
+                      : "Structured Preview"}
+                  </Badge>
+                </div>
                 <Button
                   variant="secondary"
                   size="sm"

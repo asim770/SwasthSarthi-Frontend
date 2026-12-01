@@ -65,7 +65,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onSelectConsent: _onSelectConsent,
   onNavigateRoute,
   records: _fallbackRecords,
-  consents,
+  consents: _fallbackConsents,
 }) => {
   const { user } = useAuth();
 
@@ -76,6 +76,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   // Live Patient Comprehensive Info State
   const [liveInfo, setLiveInfo] = useState<any | null>(null);
+  const [loadingLiveInfo, setLoadingLiveInfo] = useState<boolean>(false);
+  const [liveInfoError, setLiveInfoError] = useState<string | null>(null);
 
   // Filters & Search for Unified Records Tab
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -104,20 +106,56 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     const pidToFetch = user?.patientId || user?.id;
     if (!pidToFetch) {
       setLiveInfo(null);
+      setLiveInfoError(null);
       return;
     }
+    setLoadingLiveInfo(true);
+    setLiveInfoError(null);
     try {
       const data = await fetchPatientComprehensiveInfo(pidToFetch);
       setLiveInfo(data);
-    } catch {
-      // Fallback silently if API not reachable
+    } catch (err: any) {
       setLiveInfo(null);
+      setLiveInfoError(err instanceof Error ? err.message : "Unable to load patient medical records.");
+    } finally {
+      setLoadingLiveInfo(false);
     }
   }, [user]);
 
   useEffect(() => {
     loadPatientData();
   }, [loadPatientData]);
+
+  const activeConsentCount = useMemo(() => {
+    const list = liveInfo?.consents || [];
+    return list.filter((c: any) => c.status === "APPROVED" || c.status === "GRANTED").length;
+  }, [liveInfo]);
+
+  const handleDownloadLabReport = (report: any) => {
+    const esc = (val: unknown) =>
+      String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    const results = Array.isArray(report?.clinicalData?.results) ? report.clinicalData.results : [];
+    const rowsHtml = results
+      .map(
+        (r: any) =>
+          `<tr><td>${esc(r.test || r.parameter || r.analyte)}</td><td><strong>${esc(r.value)}</strong></td><td>${esc(r.unit || "—")}</td><td>${esc(r.referenceRange || r.refRange || "—")}</td><td>${esc(r.flag || "Normal")}</td></tr>`
+      )
+      .join("");
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(report.title)}</title><style>body{font-family:system-ui,sans-serif;padding:32px;color:#191817;max-width:860px;margin:auto}h1{margin:0 0 6px;color:#0F766E}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #D0E5E1;padding:8px 10px;text-align:left;font-size:13px}th{background:#F0F7F6}.meta{font-size:13px;color:#5C574F;margin-bottom:16px}</style></head><body><h1>SwaasthSaarthi Verified Diagnostic Report</h1><div class="meta"><div><strong>Patient:</strong> ${esc(displayName)} (${esc(currentPatientId)})</div><div><strong>Test:</strong> ${esc(report.title)}</div><div><strong>Laboratory:</strong> ${esc(report.provider)}</div><div><strong>Date:</strong> ${esc(report.date)}</div></div><p>${esc(report.summary)}</p>${results.length > 0 ? `<table><thead><tr><th>Parameter</th><th>Observed Value</th><th>Unit</th><th>Reference Range</th><th>Flag</th></tr></thead><tbody>${rowsHtml}</tbody></table>` : ""}</body></html>`;
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${(report.title || "lab-report").replace(/[^a-z0-9]+/gi, "_").toLowerCase()}.html`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
 
   const handleCopyPid = (pid: string) => {
     navigator.clipboard.writeText(pid);
@@ -730,6 +768,25 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </div>
 
+      {/* Loading / Error Banner */}
+      {loadingLiveInfo && (
+        <div className="p-3 bg-[#F0F7F6] border border-[#D0E5E1] text-xs text-[#0F766E] font-medium flex items-center gap-2">
+          <Clock className="w-3.5 h-3.5 animate-spin" />
+          <span>Synchronizing longitudinal health records from SwaasthSaarthi gateway...</span>
+        </div>
+      )}
+      {liveInfoError && (
+        <div className="p-3 bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+            <span>{liveInfoError}</span>
+          </div>
+          <Button type="button" variant="secondary" size="sm" onClick={loadPatientData}>
+            Retry
+          </Button>
+        </div>
+      )}
+
       {/* ========================================================================= */}
       {/* 2. TAB NAVIGATION SWITCHER (ARCHITECTURAL SEGMENTED CONTROL)              */}
       {/* ========================================================================= */}
@@ -1118,7 +1175,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <div>
                       <div className="font-semibold text-xs text-[#191817]">ABDM Consent Management</div>
                       <div className="text-[10px] text-[#7A746B]">
-                        {consents.length > 0 ? `${consents.length} active consent artifacts granted` : "Strict patient-mediated data access"}
+                        {activeConsentCount > 0 ? `${activeConsentCount} active consent artifacts granted` : "Strict patient-mediated data access"}
                       </div>
                     </div>
                   </div>
@@ -1334,11 +1391,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => alert(`Downloading verified report: ${report.title}`)}
+                        onClick={() => handleDownloadLabReport(report)}
                         className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#0F766E] hover:bg-[#0D655E] text-white font-semibold border border-[#0F766E] rounded-none cursor-pointer text-xs shadow-2xs transition-colors"
                       >
                         <Download className="w-3.5 h-3.5" />
-                        <span>Download PDF</span>
+                        <span>Download Report</span>
                       </button>
                     </div>
                   </div>

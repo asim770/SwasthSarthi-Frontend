@@ -28,7 +28,7 @@ import {
 } from "./data/syntheticData";
 
 export default function App() {
-  const { user, checkSession, isAuthenticated } = useAuth();
+  const { user, checkSession, isAuthenticated, isLoading } = useAuth();
 
   // Navigation State - defaults to landing page unless URL matches /dashboard
   const [currentRoute, setCurrentRoute] = useState<NavigationRoute>(() => {
@@ -92,12 +92,30 @@ export default function App() {
       if (window.location.pathname === "/login") {
         setIsLoginModalOpen(true);
       } else if (window.location.pathname === "/dashboard") {
+        setIsLoginModalOpen(false);
         setCurrentRoute("dashboard");
+      } else if (window.location.pathname === "/") {
+        setIsLoginModalOpen(false);
+        if (!isAuthenticated) {
+          setCurrentRoute("landing");
+        }
       }
     };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
-  }, [checkSession]);
+  }, [checkSession, isAuthenticated]);
+
+  // Redirect unauthenticated users away from protected portal views after session hydration
+  useEffect(() => {
+    const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+    if (!isLoading && !isAuthenticated && currentRoute !== "landing" && params?.get("login") !== "success") {
+      setCurrentRoute("landing");
+      setIsLoginModalOpen(true);
+      if (typeof window !== "undefined" && window.location.pathname !== "/login") {
+        window.history.replaceState({}, "", "/login");
+      }
+    }
+  }, [isLoading, isAuthenticated, currentRoute]);
 
   // Whenever user signs out, land them on landing page
   const prevAuthRef = useRef<boolean>(isAuthenticated);

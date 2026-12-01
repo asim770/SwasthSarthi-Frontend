@@ -18,7 +18,11 @@ import {
 import { type NavigationRoute, NAV_ITEMS, type NavItem } from "./navigation";
 import { useAuth } from "../../context/AuthContext";
 import type { HealthCheckData, NotificationItem } from "../../types/api";
-import { fetchNotifications, markNotificationRead } from "../../api/client";
+import {
+  fetchNotifications,
+  fetchUnreadNotificationCount,
+  markNotificationRead,
+} from "../../api/client";
 
 const formatTimeAgo = (isoDate?: string): string => {
   if (!isoDate) return "";
@@ -107,9 +111,21 @@ export const GlassNavbar: React.FC<GlassNavbarProps> = ({
       }
     };
 
+    const pollTimer = setInterval(async () => {
+      try {
+        const res = await fetchUnreadNotificationCount();
+        if (isMounted && currentUserIdRef.current === currentUserId && typeof res?.unreadCount === "number") {
+          setUnreadCount(res.unreadCount);
+        }
+      } catch {
+        // Ignore transient polling errors
+      }
+    }, 60000);
+
     window.addEventListener("swaasthsaarthi-notification-update", handleUpdate);
     return () => {
       isMounted = false;
+      clearInterval(pollTimer);
       window.removeEventListener("swaasthsaarthi-notification-update", handleUpdate);
     };
   }, [isAuthenticated, user?.id]);
