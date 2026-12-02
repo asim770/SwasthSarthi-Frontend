@@ -4,9 +4,18 @@ import { Button } from "../ui/Button";
 import { UploadCloud, FileText, CheckCircle2, X, AlertCircle } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { createHealthRecord } from "../../api/client";
+const MAX_PATIENT_FILE_BYTES = 4 * 1024 * 1024;
+const ALLOWED_PATIENT_FILE_TYPES = new Set([
+    "application/pdf",
+    "image/png",
+    "image/jpeg",
+    "image/jpg",
+    "image/webp",
+]);
 export const UploadRecordModal = ({ isOpen, onClose, onSuccess, }) => {
     const { user } = useAuth();
     const [selectedFile, setSelectedFile] = useState(null);
+    const [fileDataUrl, setFileDataUrl] = useState(null);
     const [title, setTitle] = useState("");
     const [resourceType, setResourceType] = useState("DocumentReference");
     const [provider, setProvider] = useState("");
@@ -18,33 +27,43 @@ export const UploadRecordModal = ({ isOpen, onClose, onSuccess, }) => {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitted, setSubmitted] = useState(false);
     const fileInputRef = useRef(null);
+    const handleSelectedFile = (file) => {
+        if (!file)
+            return;
+        const mime = (file.type || (file.name.toLowerCase().endsWith(".pdf") ? "application/pdf" : "")).toLowerCase();
+        if (!ALLOWED_PATIENT_FILE_TYPES.has(mime)) {
+            setSubmitError("Only PDF, PNG, JPG, or WEBP attachments can be stored with preview support.");
+            return;
+        }
+        if (file.size > MAX_PATIENT_FILE_BYTES) {
+            setSubmitError("Uploaded file must be 4 MB or smaller.");
+            return;
+        }
+        setSubmitError(null);
+        setSelectedFile(file);
+        const reader = new FileReader();
+        reader.onload = () => {
+            setFileDataUrl(typeof reader.result === "string" ? reader.result : null);
+        };
+        reader.readAsDataURL(file);
+        if (!title.trim()) {
+            const cleanName = file.name
+                .replace(/\.[^/.]+$/, "")
+                .replace(/[_-]/g, " ")
+                .trim();
+            setTitle(cleanName.charAt(0).toUpperCase() + cleanName.slice(1));
+            setErrors((prev) => ({ ...prev, title: undefined }));
+        }
+    };
     const handleFileChange = (e) => {
         if (e.target.files && e.target.files[0]) {
-            const file = e.target.files[0];
-            setSelectedFile(file);
-            if (!title.trim()) {
-                const cleanName = file.name
-                    .replace(/\.[^/.]+$/, "")
-                    .replace(/[_-]/g, " ")
-                    .trim();
-                setTitle(cleanName.charAt(0).toUpperCase() + cleanName.slice(1));
-                setErrors((prev) => ({ ...prev, title: undefined }));
-            }
+            handleSelectedFile(e.target.files[0]);
         }
     };
     const handleDrop = (e) => {
         e.preventDefault();
         if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-            const file = e.dataTransfer.files[0];
-            setSelectedFile(file);
-            if (!title.trim()) {
-                const cleanName = file.name
-                    .replace(/\.[^/.]+$/, "")
-                    .replace(/[_-]/g, " ")
-                    .trim();
-                setTitle(cleanName.charAt(0).toUpperCase() + cleanName.slice(1));
-                setErrors((prev) => ({ ...prev, title: undefined }));
-            }
+            handleSelectedFile(e.dataTransfer.files[0]);
         }
     };
     const handleDragOver = (e) => {
@@ -52,6 +71,7 @@ export const UploadRecordModal = ({ isOpen, onClose, onSuccess, }) => {
     };
     const handleRemoveFile = () => {
         setSelectedFile(null);
+        setFileDataUrl(null);
         if (fileInputRef.current) {
             fileInputRef.current.value = "";
         }
@@ -101,7 +121,8 @@ export const UploadRecordModal = ({ isOpen, onClose, onSuccess, }) => {
             clinicalData.uploadedFile = {
                 name: selectedFile.name,
                 size: selectedFile.size,
-                type: selectedFile.type || "application/octet-stream",
+                type: selectedFile.type || "application/pdf",
+                dataUrl: fileDataUrl || undefined,
             };
         }
         try {
@@ -127,6 +148,7 @@ export const UploadRecordModal = ({ isOpen, onClose, onSuccess, }) => {
                 });
                 setSubmitted(false);
                 setSelectedFile(null);
+                setFileDataUrl(null);
                 setTitle("");
                 setProvider("");
                 setDoctor("");
@@ -165,7 +187,7 @@ export const UploadRecordModal = ({ isOpen, onClose, onSuccess, }) => {
               <span>{submitError}</span>
             </div>)}
           {/* File Upload Dropzone */}
-          <input ref={fileInputRef} type="file" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx" onChange={handleFileChange} className="hidden"/>
+          <input ref={fileInputRef} type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" onChange={handleFileChange} className="hidden"/>
 
           {!selectedFile ? (<div onClick={() => fileInputRef.current?.click()} onDrop={handleDrop} onDragOver={handleDragOver} className="border border-dashed border-[#CBD5E1] hover:border-[#0F766E] py-4 px-4 text-center bg-[#F8FBFA] hover:bg-[#F0F7F6]/60 transition-colors cursor-pointer group rounded-[2px]">
               <div className="w-9 h-9 bg-white border border-[#D0E5E1] group-hover:border-[#0F766E] text-[#0F766E] transition-colors flex items-center justify-center mx-auto mb-2 rounded-[2px]">
@@ -175,7 +197,7 @@ export const UploadRecordModal = ({ isOpen, onClose, onSuccess, }) => {
                 Drop file here or <span className="text-[#0F766E] underline">browse</span>
               </span>
               <span className="text-[11px] text-[#64748B] block mt-0.5">
-                PDF, JPG, PNG, or DOCX (max 10 MB)
+                PDF, PNG, JPG, or WEBP (max 4 MB)
               </span>
             </div>) : (<div className="flex items-center justify-between p-3 bg-[#F8FBFA] border border-[#D0E5E1] rounded-[2px]">
               <div className="flex items-center gap-2.5 min-w-0">

@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import { Clock, Copy, Check, Search, AlertCircle, ShieldCheck, FlaskConical, Stethoscope, Activity, FileText, Download, Upload, ChevronRight, Pill, Lock, Paperclip, } from "lucide-react";
+import { Clock, Copy, Check, Search, AlertCircle, ShieldCheck, FlaskConical, Stethoscope, Activity, FileText, Download, Upload, ChevronRight, Pill, Lock, Paperclip, ExternalLink, } from "lucide-react";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
 import { useAuth } from "../../context/AuthContext";
 import { fetchPatientComprehensiveInfo, approveConsent, denyConsent, } from "../../api/client";
 import { ClinicalReportSections } from "../records/FhirResourceModal";
-import { extractLabObservations } from "../records/reportUtils";
+import { extractLabObservations, isSafeAttachmentDataUrl, openDataUrlInNewTab } from "../records/reportUtils";
 export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, onSelectConsent: _onSelectConsent, onNavigateRoute, records: _fallbackRecords, consents: _fallbackConsents, }) => {
     const { user } = useAuth();
     const [activeTab, setActiveTab] = useState("labs");
@@ -646,7 +646,11 @@ export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, o
                 const reportCategory = report.clinicalData?.testCategory;
                 const reportTech = report.clinicalData?.technicianName;
                 const reportNotes = report.clinicalData?.notes;
-                const reportAttachment = report.clinicalData?.documentAttachment?.title || report.clinicalData?.pdfAttachment || report.documentAttachment?.title;
+                const reportAttachmentObj = report.clinicalData?.documentAttachment || report.documentAttachment;
+                const reportAttachment = reportAttachmentObj?.title || report.clinicalData?.pdfAttachment;
+                const reportAttachmentDataUrl = isSafeAttachmentDataUrl(reportAttachmentObj?.dataUrl)
+                    ? reportAttachmentObj.dataUrl
+                    : null;
                 return (<div key={report.id} className="p-5 border border-[#D0E5E1] bg-white space-y-4 shadow-2xs">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#D0E5E1]">
                     <div className="space-y-1">
@@ -723,10 +727,22 @@ export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, o
                   <div className="p-3.5 bg-[#F8FBFA] border border-[#D0E5E1] text-[11px] text-[#5C574F] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-3 flex-wrap">
                       <span>Reporting Facility: <strong className="text-[#191817]">{report.provider}</strong></span>
-                      {reportAttachment && (<span className="inline-flex items-center gap-1 px-2 py-0.5 bg-white border border-[#D0E5E1] font-mono text-[10px] text-[#0F766E]">
-                          <Paperclip className="w-3 h-3"/>
-                          {reportAttachment}
-                        </span>)}
+                      {reportAttachment && (<div className="inline-flex items-center gap-1.5 flex-wrap">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-white border border-[#D0E5E1] font-mono text-[10px] text-[#0F766E]">
+                            <Paperclip className="w-3 h-3"/>
+                            {reportAttachment}
+                          </span>
+                          {reportAttachmentDataUrl && (<>
+                              <button type="button" onClick={() => openDataUrlInNewTab(reportAttachmentDataUrl)} className="inline-flex items-center gap-1 px-2 py-0.5 bg-white hover:bg-[#F0F7F6] border border-[#B6D6D0] text-[#191817] font-semibold text-[10px] cursor-pointer">
+                                <ExternalLink className="w-3 h-3 text-[#0F766E]"/>
+                                Open File
+                              </button>
+                              <a href={reportAttachmentDataUrl} download={reportAttachment} className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#0F766E] hover:bg-[#0D655E] text-white font-semibold text-[10px] border border-[#0F766E]">
+                                <Download className="w-3 h-3"/>
+                                Download File
+                              </a>
+                            </>)}
+                        </div>)}
                     </div>
                     <span className="font-semibold text-[#191817]">Submitted by: {report.submittedBy}</span>
                   </div>

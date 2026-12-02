@@ -1,8 +1,8 @@
 import React from "react";
 import { Dialog } from "../ui/Dialog";
 import { Button } from "../ui/Button";
-import { Calendar, Building2, User, ShieldCheck, FlaskConical, FileText, Stethoscope, Pill, ClipboardList, Paperclip } from "lucide-react";
-import { cleanDisplay, formatFieldLabel, extractLabObservations } from "./reportUtils";
+import { Calendar, Building2, User, ShieldCheck, FlaskConical, FileText, Stethoscope, Pill, ClipboardList, Paperclip, ExternalLink, Download } from "lucide-react";
+import { cleanDisplay, formatFieldLabel, extractLabObservations, isSafeAttachmentDataUrl, openDataUrlInNewTab } from "./reportUtils";
 
 const INTERPRETATION_STYLE_MAP = {
     critical: "bg-red-100 text-red-900 border-red-300",
@@ -61,6 +61,7 @@ function extractAttachments(details, record) {
             name: cleanDisplay(docAtt.title || docAtt.name),
             mimeType: docAtt.mimeType,
             size: docAtt.size,
+            dataUrl: isSafeAttachmentDataUrl(docAtt.dataUrl) ? docAtt.dataUrl : undefined,
         });
     }
     if (typeof details.pdfAttachment === "string" && details.pdfAttachment.trim()) {
@@ -76,6 +77,7 @@ function extractAttachments(details, record) {
                 name: uploadedName,
                 mimeType: details.uploadedFile.type,
                 size: details.uploadedFile.size,
+                dataUrl: isSafeAttachmentDataUrl(details.uploadedFile.dataUrl) ? details.uploadedFile.dataUrl : undefined,
             });
         }
     }
@@ -85,7 +87,12 @@ function extractAttachments(details, record) {
                 items.push({ name: cleanDisplay(doc.trim()) });
             }
             else if (doc && typeof doc === "object" && (doc.title || doc.name)) {
-                items.push({ name: cleanDisplay(doc.title || doc.name), mimeType: doc.mimeType, size: doc.size });
+                items.push({
+                    name: cleanDisplay(doc.title || doc.name),
+                    mimeType: doc.mimeType,
+                    size: doc.size,
+                    dataUrl: isSafeAttachmentDataUrl(doc.dataUrl) ? doc.dataUrl : undefined,
+                });
             }
         });
     }
@@ -356,20 +363,44 @@ export const ClinicalReportSections = ({ record }) => {
         </div>)}
 
       {/* Attached Report Document(s) */}
-      {attachments.length > 0 && (<div className="p-3.5 bg-[#F0F7F6] border border-[#D0E5E1] rounded-none space-y-2">
+      {attachments.length > 0 && (<div className="p-3.5 bg-[#F0F7F6] border border-[#D0E5E1] rounded-none space-y-3">
           <span className="text-[11px] font-bold text-[#1A1918] font-mono uppercase tracking-wider flex items-center gap-1.5">
             <Paperclip className="w-3.5 h-3.5 text-[#0F766E]"/>
             Attached Report Document{attachments.length > 1 ? "s" : ""}
           </span>
-          <div className="flex flex-wrap gap-2">
-            {attachments.map((att, idx) => (<div key={idx} className="px-3 py-1.5 bg-white border border-[#D0E5E1] text-[11px] text-[#1A1918] flex items-center gap-2">
-                <FileText className="w-3.5 h-3.5 text-[#0F766E] shrink-0"/>
-                <span className="font-mono font-semibold">{att.name}</span>
-                {att.mimeType && <span className="text-[10px] text-[#69655E]">({att.mimeType})</span>}
-                {typeof att.size === "number" && att.size > 0 && (<span className="text-[10px] text-[#69655E] font-mono">
-                    {Math.max(1, Math.round(att.size / 1024))} KB
-                  </span>)}
-              </div>))}
+          <div className="space-y-3">
+            {attachments.map((att, idx) => {
+                const isImage = typeof att.mimeType === "string" && att.mimeType.toLowerCase().startsWith("image/");
+                const isPdf = att.mimeType === "application/pdf" || (att.dataUrl && att.dataUrl.toLowerCase().startsWith("data:application/pdf"));
+                return (<div key={idx} className="p-3 bg-white border border-[#D0E5E1] text-[11px] text-[#1A1918] space-y-2.5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <FileText className="w-3.5 h-3.5 text-[#0F766E] shrink-0"/>
+                      <span className="font-mono font-semibold truncate">{att.name}</span>
+                      {att.mimeType && <span className="text-[10px] text-[#69655E]">({att.mimeType})</span>}
+                      {typeof att.size === "number" && att.size > 0 && (<span className="text-[10px] text-[#69655E] font-mono">
+                          {Math.max(1, Math.round(att.size / 1024))} KB
+                        </span>)}
+                    </div>
+                    {att.dataUrl && (<div className="flex items-center gap-2 shrink-0">
+                        <button type="button" onClick={() => openDataUrlInNewTab(att.dataUrl)} className="inline-flex items-center gap-1 px-2.5 py-1 bg-white hover:bg-[#F0F7F6] border border-[#B6D6D0] hover:border-[#0F766E] text-[#1A1918] font-semibold cursor-pointer transition-colors">
+                          <ExternalLink className="w-3 h-3 text-[#0F766E]"/>
+                          <span>Open Full File</span>
+                        </button>
+                        <a href={att.dataUrl} download={att.name} className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#0F766E] hover:bg-[#0D655E] text-white font-semibold border border-[#0F766E] transition-colors">
+                          <Download className="w-3 h-3"/>
+                          <span>Download</span>
+                        </a>
+                      </div>)}
+                  </div>
+
+                  {att.dataUrl && isImage && (<div className="border border-[#D0E5E1] bg-[#F8FBFA] p-2">
+                      <img src={att.dataUrl} alt={att.name} className="max-h-96 mx-auto object-contain"/>
+                    </div>)}
+
+                  {att.dataUrl && isPdf && (<iframe src={att.dataUrl} title={att.name} className="w-full h-96 border border-[#D0E5E1] bg-white"/>)}
+                </div>);
+            })}
           </div>
         </div>)}
 

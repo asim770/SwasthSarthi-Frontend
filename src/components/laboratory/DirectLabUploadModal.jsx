@@ -1,9 +1,17 @@
 import React, { useState, useEffect } from "react";
 import { Dialog } from "../ui/Dialog";
 import { Button } from "../ui/Button";
-import { FlaskConical, Plus, Trash2, AlertCircle, CheckCircle2, FileCheck2, Upload, } from "lucide-react";
+import { FlaskConical, Plus, Trash2, AlertCircle, CheckCircle2, FileCheck2, Upload, X, } from "lucide-react";
 import { uploadDirectLabReport } from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
+const MAX_ATTACHMENT_BYTES = 4 * 1024 * 1024;
+const ALLOWED_ATTACHMENT_TYPES = new Set([
+    "application/pdf",
+    "image/png",
+    "image/jpeg",
+    "image/jpg",
+    "image/webp",
+]);
 export const DirectLabUploadModal = ({ isOpen, onClose, onSuccess, defaultPatientId = "", defaultLabName = "", }) => {
     const { user } = useAuth();
     const [patientId, setPatientId] = useState(defaultPatientId);
@@ -14,6 +22,7 @@ export const DirectLabUploadModal = ({ isOpen, onClose, onSuccess, defaultPatien
     const [laboratoryName, setLaboratoryName] = useState(defaultLabName || user?.facility || user?.organizationName || user?.name || "");
     const [notes, setNotes] = useState("");
     const [attachmentTitle, setAttachmentTitle] = useState("");
+    const [attachmentFile, setAttachmentFile] = useState(null);
     const [results, setResults] = useState([
         {
             name: "",
@@ -37,6 +46,7 @@ export const DirectLabUploadModal = ({ isOpen, onClose, onSuccess, defaultPatien
             setLaboratoryName(defaultLabName || user?.facility || user?.organizationName || user?.name || "");
             setNotes("");
             setAttachmentTitle("");
+            setAttachmentFile(null);
             setResults([
                 {
                     name: "",
@@ -116,14 +126,18 @@ export const DirectLabUploadModal = ({ isOpen, onClose, onSuccess, defaultPatien
                 technicianName: technicianName.trim() || undefined,
                 laboratoryName: laboratoryName.trim() || undefined,
                 notes: notes.trim() || undefined,
-                pdfAttachment: attachmentTitle.trim() || undefined,
-                documentAttachment: attachmentTitle.trim()
+                pdfAttachment: attachmentTitle.trim() || attachmentFile?.title || undefined,
+                documentAttachment: attachmentFile
                     ? {
-                        title: attachmentTitle.trim(),
-                        url: `/reports/${attachmentTitle.trim()}`,
-                        mimeType: "application/pdf",
+                        ...attachmentFile,
+                        title: attachmentTitle.trim() || attachmentFile.title,
                     }
-                    : undefined,
+                    : attachmentTitle.trim()
+                        ? {
+                            title: attachmentTitle.trim(),
+                            mimeType: "application/pdf",
+                        }
+                        : undefined,
             };
             await uploadDirectLabReport(payload);
             setSuccess(true);
@@ -256,20 +270,53 @@ export const DirectLabUploadModal = ({ isOpen, onClose, onSuccess, defaultPatien
 
           <div>
             <label className="ss-label">
-              Report Document <span className="text-[#64748B] font-normal">(Optional)</span>
+              Report Document <span className="text-[#64748B] font-normal">(PDF/Image, max 4 MB, Optional)</span>
             </label>
             <div className="flex items-center gap-2">
               <input type="text" value={attachmentTitle} onChange={(e) => setAttachmentTitle(e.target.value)} placeholder="Attachment filename" className="ss-input font-mono flex-1"/>
+              {attachmentFile && (<button type="button" onClick={() => {
+                setAttachmentFile(null);
+                setAttachmentTitle("");
+            }} className="shrink-0 h-9 px-2.5 bg-white border border-[#CBD5E1] text-[#64748B] hover:text-red-600 rounded-[2px] flex items-center gap-1 text-xs cursor-pointer" title="Clear selected file">
+                  <X className="w-3.5 h-3.5"/>
+                </button>)}
               <label className="shrink-0 h-9 flex items-center gap-1 text-xs bg-[#0F766E] text-white px-3 rounded-[2px] font-medium cursor-pointer hover:bg-[#0D655E] transition-colors">
                 <Upload className="w-3.5 h-3.5"/>
                 <span>Browse</span>
-                <input type="file" accept=".pdf,.png,.jpg,.jpeg" className="hidden" onChange={(e) => {
-            if (e.target.files && e.target.files[0]) {
-                setAttachmentTitle(e.target.files[0].name);
+                <input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" className="hidden" onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (!file)
+                return;
+            const mime = file.type || (file.name.toLowerCase().endsWith(".pdf") ? "application/pdf" : "");
+            if (!ALLOWED_ATTACHMENT_TYPES.has(mime.toLowerCase())) {
+                setError("Only PDF, PNG, JPG, or WEBP report attachments are supported.");
+                return;
             }
+            if (file.size > MAX_ATTACHMENT_BYTES) {
+                setError("Report attachment must be 4 MB or smaller.");
+                return;
+            }
+            setError(null);
+            setAttachmentTitle(file.name);
+            const reader = new FileReader();
+            reader.onload = () => {
+                if (typeof reader.result === "string") {
+                    setAttachmentFile({
+                        title: file.name,
+                        mimeType: mime,
+                        size: file.size,
+                        dataUrl: reader.result,
+                    });
+                }
+            };
+            reader.readAsDataURL(file);
         }}/>
               </label>
             </div>
+            {attachmentFile && (<p className="mt-1 text-[10px] font-mono text-[#0F766E]">
+                Attached: {attachmentFile.title} ({Math.max(1, Math.round(attachmentFile.size / 1024))} KB)
+              </p>)}
           </div>
         </div>
 

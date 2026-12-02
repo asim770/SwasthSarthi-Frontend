@@ -172,7 +172,7 @@ export const GlassNavbar = ({ currentRoute, onNavigate, healthData: _healthData,
             return true;
         });
         if (role === "doctor") {
-            const doctorOrder = ["landing", "dashboard", "records", "consents", "notifications"];
+            const doctorOrder = ["landing", "dashboard", "consents", "notifications"];
             return doctorOrder
                 .map((id) => {
                 const item = baseItems.find((b) => b.id === id);
@@ -184,13 +184,6 @@ export const GlassNavbar = ({ currentRoute, onNavigate, healthData: _healthData,
                         label: "Doctor Workspace",
                         icon: Stethoscope,
                         tooltip: "Treated Patients, Multi-Doctor Clinical History & Lab Reports",
-                    };
-                }
-                if (id === "records") {
-                    return {
-                        ...item,
-                        label: "Patient Records",
-                        tooltip: "Longitudinal Clinical Timeline & FHIR Bundles",
                     };
                 }
                 return item;

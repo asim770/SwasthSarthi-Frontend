@@ -1,6 +1,33 @@
 /**
  * Shared formatting and normalization helpers for clinical and laboratory reports.
  */
+const SAFE_ATTACHMENT_DATA_URL_REGEX = /^data:(application\/pdf|image\/(?:png|jpeg|jpg|webp));base64,[A-Za-z0-9+/=]+$/i;
+
+export function isSafeAttachmentDataUrl(url) {
+    return typeof url === "string" && SAFE_ATTACHMENT_DATA_URL_REGEX.test(url.trim());
+}
+
+export function openDataUrlInNewTab(dataUrl) {
+    if (!isSafeAttachmentDataUrl(dataUrl) || typeof window === "undefined")
+        return;
+    const commaIndex = dataUrl.indexOf(",");
+    if (commaIndex === -1)
+        return;
+    const header = dataUrl.slice(0, commaIndex);
+    const base64 = dataUrl.slice(commaIndex + 1);
+    const mimeMatch = header.match(/^data:([^;]+);base64$/i);
+    const mimeType = mimeMatch ? mimeMatch[1] : "application/pdf";
+    const binary = window.atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+    }
+    const blob = new Blob([bytes], { type: mimeType });
+    const blobUrl = URL.createObjectURL(blob);
+    window.open(blobUrl, "_blank", "noopener,noreferrer");
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
+}
+
 export function cleanDisplay(str) {
     if (!str && str !== 0)
         return "";
