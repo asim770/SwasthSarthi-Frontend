@@ -208,64 +208,64 @@ export const SubmitReportModal: React.FC<SubmitReportModalProps> = ({
               >
                 <div className="grid grid-cols-12 gap-2">
                   <div className="col-span-5">
-                    <label className="text-[10px] text-[#69655E] font-medium">Test / Analyte</label>
+                    <label className="text-xs text-[#475569] font-medium block mb-1">Test / Analyte</label>
                     <input
                       type="text"
                       value={obs.name}
                       onChange={(e) => handleObservationChange(idx, "name", e.target.value)}
-                      placeholder="e.g. HbA1c"
-                      className="w-full px-2.5 py-1.5 text-xs border border-[#B6D6D0] rounded-none focus:outline-none focus:ring-1 focus:ring-[#1A1918] text-[#1A1918] bg-[#F0F7F6]"
+                      placeholder="Analyte name"
+                      className="ss-input"
                     />
                   </div>
                   <div className="col-span-3">
-                    <label className="text-[10px] text-[#69655E] font-medium">Code (LOINC)</label>
+                    <label className="text-xs text-[#475569] font-medium block mb-1">Code (LOINC)</label>
                     <input
                       type="text"
                       value={obs.code}
                       onChange={(e) => handleObservationChange(idx, "code", e.target.value)}
-                      placeholder="4548-4"
-                      className="w-full px-2.5 py-1.5 text-xs border border-[#B6D6D0] rounded-none focus:outline-none focus:ring-1 focus:ring-[#1A1918] font-mono text-[#1A1918] bg-[#F0F7F6]"
+                      placeholder="LOINC code"
+                      className="ss-input font-mono"
                     />
                   </div>
                   <div className="col-span-2">
-                    <label className="text-[10px] text-[#69655E] font-medium">Value</label>
+                    <label className="text-xs text-[#475569] font-medium block mb-1">Value</label>
                     <input
                       type="text"
                       value={obs.value}
                       onChange={(e) => handleObservationChange(idx, "value", e.target.value)}
-                      placeholder="6.2"
-                      className="w-full px-2.5 py-1.5 text-xs border border-[#B6D6D0] rounded-none focus:outline-none focus:ring-1 focus:ring-[#1A1918] font-mono font-semibold text-[#1A1918] bg-[#F0F7F6]"
+                      placeholder="Value"
+                      className="ss-input font-mono font-medium"
                     />
                   </div>
                   <div className="col-span-2">
-                    <label className="text-[10px] text-[#69655E] font-medium">Unit</label>
+                    <label className="text-xs text-[#475569] font-medium block mb-1">Unit</label>
                     <input
                       type="text"
                       value={obs.unit || ""}
                       onChange={(e) => handleObservationChange(idx, "unit", e.target.value)}
-                      placeholder="%"
-                      className="w-full px-2.5 py-1.5 text-xs border border-[#B6D6D0] rounded-none focus:outline-none focus:ring-1 focus:ring-[#1A1918] text-[#1A1918] bg-[#F0F7F6]"
+                      placeholder="Unit"
+                      className="ss-input"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-12 gap-2 items-center">
                   <div className="col-span-7">
-                    <label className="text-[10px] text-[#69655E] font-medium">Reference Range</label>
+                    <label className="text-xs text-[#475569] font-medium block mb-1">Reference Range</label>
                     <input
                       type="text"
                       value={obs.referenceRange || ""}
                       onChange={(e) => handleObservationChange(idx, "referenceRange", e.target.value)}
-                      placeholder="< 5.7 % (Normal)"
-                      className="w-full px-2.5 py-1.5 text-xs border border-[#B6D6D0] rounded-none focus:outline-none focus:ring-1 focus:ring-[#1A1918] text-[#1A1918] bg-[#F0F7F6]"
+                      placeholder="Reference range"
+                      className="ss-input"
                     />
                   </div>
                   <div className="col-span-4">
-                    <label className="text-[10px] text-[#69655E] font-medium">Interpretation</label>
+                    <label className="text-xs text-[#475569] font-medium block mb-1">Interpretation</label>
                     <select
                       value={obs.interpretation || "NORMAL"}
                       onChange={(e) => handleObservationChange(idx, "interpretation", e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs border border-[#B6D6D0] rounded-none focus:outline-none focus:ring-1 focus:ring-[#1A1918] bg-[#F0F7F6] text-[#1A1918] font-mono"
+                      className="ss-select font-mono"
                     >
                       <option value="NORMAL">NORMAL</option>
                       <option value="HIGH">HIGH</option>
@@ -294,16 +294,16 @@ export const SubmitReportModal: React.FC<SubmitReportModalProps> = ({
 
         {/* Clinical Summary */}
         <div>
-          <label className="block text-xs font-semibold text-[#1A1918] mb-1.5">
-            Clinical Summary & Impression *
+          <label className="ss-label">
+            Clinical Summary &amp; Impression <span className="text-red-600">*</span>
           </label>
           <textarea
             required
             rows={3}
             value={summary}
             onChange={(e) => setSummary(e.target.value)}
-            className="w-full px-3.5 py-2.5 text-xs border border-[#B6D6D0] rounded-none focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918] text-[#1A1918] bg-[#F0F7F6]"
-            placeholder="Document laboratory pathologist's final conclusion and diagnostic impression..."
+            className="ss-textarea"
+            placeholder="Diagnostic summary and clinical impression"
           />
         </div>
 

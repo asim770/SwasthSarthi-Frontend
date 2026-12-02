@@ -10,7 +10,6 @@ import {
   Copy,
   Check,
   Code,
-  Sparkles,
 } from "lucide-react";
 import { fetchFhirBundle } from "../../api/client";
 import type { TimelineRecordItem } from "../../types/api";
@@ -268,12 +267,12 @@ export const FhirResourceModal: React.FC<FhirResourceModalProps> = ({
 
           {activeTab === "provenance" && (
             <div className="space-y-3 text-xs">
-              <div className="p-3.5 bg-[#F0F7F6] border border-[#D0E5E1] rounded-none flex items-center justify-between">
-                <div className="flex items-center gap-2 text-[#0F766E] font-semibold font-mono">
-                  <Sparkles className="w-4 h-4 text-[#0F766E]" />
-                  <span>Synthetic Demonstration Resource</span>
+              <div className="p-3.5 bg-[#F0F7F6] border border-[#D0E5E1] rounded-[2px] flex items-center justify-between">
+                <div className="flex items-center gap-2 text-[#0F766E] font-semibold">
+                  <ShieldCheck className="w-4 h-4 text-[#0F766E]" />
+                  <span>FHIR R4 Resource Provenance</span>
                 </div>
-                <Badge variant="purple" size="sm">Mock ABDM Gateway</Badge>
+                <Badge variant="teal" size="sm">ABDM Gateway</Badge>
               </div>
 
               <div className="divide-y divide-[#D0E5E1] border border-[#D0E5E1] rounded-none bg-white overflow-hidden text-[#5C574F]">

@@ -712,11 +712,11 @@ export const ConsentManagementView: React.FC = () => {
 
             {/* Optional note */}
             <div>
-              <label className="font-medium text-[#1A1918] block mb-1 font-mono uppercase tracking-wider text-[11px]">
-                Decision Note / Remarks (Optional)
+              <label className="ss-label">
+                Decision Note <span className="text-[#64748B] font-normal">(Optional)</span>
               </label>
               <Input
-                placeholder="e.g. Approved for cardiology evaluation only."
+                placeholder="Decision note"
                 value={actionNote}
                 onChange={(e) => setActionNote(e.target.value)}
               />
@@ -768,11 +768,11 @@ export const ConsentManagementView: React.FC = () => {
             </div>
 
             <div>
-              <label className="font-medium text-[#1A1918] block mb-1 font-mono uppercase tracking-wider text-[11px]">
-                Reason for Revocation (Recorded in Audit Trail)
+              <label className="ss-label">
+                Reason for Revocation <span className="text-[#64748B] font-normal">(Optional)</span>
               </label>
               <Input
-                placeholder="e.g. Treatment completed or consultation concluded."
+                placeholder="Reason for revocation"
                 value={actionNote}
                 onChange={(e) => setActionNote(e.target.value)}
               />
@@ -914,11 +914,13 @@ export const ConsentManagementView: React.FC = () => {
 
           {/* Purpose */}
           <div>
-            <label className="font-bold text-[#1A1918] block mb-1 font-mono uppercase tracking-wider text-[11px]">Purpose of Access</label>
+            <label className="ss-label">
+              Purpose of Access <span className="text-red-600">*</span>
+            </label>
             <Input
               value={requestPurpose}
               onChange={(e) => setRequestPurpose(e.target.value)}
-              placeholder="e.g. Cardiology Consultation & Telemetry Follow-up"
+              placeholder="Clinical purpose"
               required
             />
           </div>

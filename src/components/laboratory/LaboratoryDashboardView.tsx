@@ -223,10 +223,10 @@ export const LaboratoryDashboardView: React.FC<LaboratoryDashboardViewProps> = (
                 <Search className="w-4 h-4 text-[#7A746B] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
-                  placeholder="Enter Patient ID"
+                  placeholder="Patient ID"
                   value={patientLookupId}
                   onChange={(e) => setPatientLookupId(e.target.value)}
-                  className="w-full pl-9 pr-3 py-1.5 bg-[#F0F7F6] border border-[#B6D6D0] rounded-none text-xs font-mono font-bold text-[#1A1918] placeholder-[#7A746B] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+                  className="w-full h-9 pl-9 pr-3 bg-white border border-[#CBD5E1] rounded-[2px] text-xs font-mono font-semibold text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E]"
                 />
               </div>
               <Button
@@ -323,10 +323,10 @@ export const LaboratoryDashboardView: React.FC<LaboratoryDashboardViewProps> = (
               <Search className="w-4 h-4 absolute left-3 top-2.5 text-[#7A746B]" />
               <input
                 type="text"
-                placeholder="Search by test name, order ID, or patient..."
+                placeholder="Search by test name, order ID, or patient"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 text-xs border border-[#B6D6D0] rounded-none focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918] bg-[#F0F7F6] text-[#1A1918]"
+                className="w-full h-9 pl-9 pr-3 text-xs border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white text-[#0F172A]"
               />
             </div>
 

@@ -21,20 +21,20 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   const baseStyles =
-    "inline-flex items-center justify-center font-medium transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-[#1A1918] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed select-none rounded-none cursor-pointer";
+    "inline-flex items-center justify-center font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[#0F766E]/30 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed select-none rounded-[2px] cursor-pointer";
 
   const sizeStyles = {
-    sm: "text-xs px-2.5 py-1.5 gap-1.5",
-    md: "text-sm px-3.5 py-2 gap-2",
-    lg: "text-base px-4 py-2.5 gap-2.5",
+    sm: "h-8 text-xs px-3 gap-1.5",
+    md: "h-9 text-sm px-4 gap-2",
+    lg: "h-10 text-sm px-5 gap-2",
   };
 
   const variantStyles = {
-    primary: "bg-[#1A1918] text-white hover:bg-[#2E2C2A] active:bg-[#121110] shadow-2xs border border-[#1A1918]",
-    secondary: "bg-white text-[#191817] border border-[#B6D6D0] hover:bg-[#F0F7F6] hover:border-[#1A1918] shadow-2xs",
-    outline: "bg-transparent text-[#191817] border border-[#B6D6D0] hover:bg-[#F0F7F6] hover:border-[#1A1918]",
-    ghost: "bg-transparent text-[#5C574F] hover:bg-[#F0F7F6] hover:text-[#191817]",
-    danger: "bg-[#991B1B] text-white hover:bg-[#7F1D1D] active:bg-[#681717] shadow-2xs border border-[#991B1B]",
+    primary: "bg-[#0F766E] text-white hover:bg-[#0D655E] active:bg-[#115E59] border border-[#0F766E]",
+    secondary: "bg-white text-[#0F172A] border border-[#CBD5E1] hover:bg-[#F8FAFC] hover:border-[#94A3B8]",
+    outline: "bg-transparent text-[#0F766E] border border-[#B6D6D0] hover:bg-[#F0F7F6] hover:border-[#0F766E]",
+    ghost: "bg-transparent text-[#475569] hover:bg-[#F0F7F6] hover:text-[#0F172A]",
+    danger: "bg-[#DC2626] text-white hover:bg-[#B91C1C] active:bg-[#991B1B] border border-[#DC2626]",
   };
 
   return (

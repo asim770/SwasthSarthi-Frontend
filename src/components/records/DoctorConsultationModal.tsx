@@ -208,31 +208,31 @@ export const DoctorConsultationModal: React.FC<DoctorConsultationModalProps> = (
         )}
 
         {/* Patient ID and Consultation Date */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-[#F0F7F6] border border-[#D0E5E1]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 bg-[#F8FBFA] border border-[#D0E5E1] rounded-[2px]">
           <div>
-            <label className="block text-[#1A1918] font-semibold mb-1 font-mono uppercase tracking-wider text-[11px]">
-              Patient ID <span className="text-red-700">*</span>
+            <label className="ss-label">
+              Patient ID <span className="text-red-600">*</span>
             </label>
             <input
               type="text"
               required
               value={patientId}
               onChange={(e) => setPatientId(e.target.value)}
-              placeholder="e.g. SS-PAT-000001"
-              className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-white font-mono font-bold text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+              placeholder="Patient ID"
+              className="ss-input font-mono font-semibold"
             />
           </div>
 
           <div>
-            <label className="block text-[#1A1918] font-semibold mb-1 font-mono uppercase tracking-wider text-[11px]">
-              Consultation Date <span className="text-red-700">*</span>
+            <label className="ss-label">
+              Consultation Date <span className="text-red-600">*</span>
             </label>
             <input
               type="date"
               required
               value={consultationDate}
               onChange={(e) => setConsultationDate(e.target.value)}
-              className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-white text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+              className="ss-input"
             />
           </div>
         </div>
@@ -240,30 +240,30 @@ export const DoctorConsultationModal: React.FC<DoctorConsultationModalProps> = (
         {/* Symptoms & Clinical Findings */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-[#1A1918] font-semibold mb-1 font-mono uppercase tracking-wider text-[11px]">
-              Symptoms / Presenting Complaints <span className="text-red-700">*</span>
+            <label className="ss-label">
+              Symptoms / Presenting Complaints <span className="text-red-600">*</span>
             </label>
             <textarea
               required
               rows={2}
               value={symptoms}
               onChange={(e) => setSymptoms(e.target.value)}
-              placeholder="Patient reported symptoms..."
-              className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-[#F0F7F6] text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+              placeholder="Reported symptoms"
+              className="ss-textarea"
             />
           </div>
 
           <div>
-            <label className="block text-[#1A1918] font-semibold mb-1 font-mono uppercase tracking-wider text-[11px]">
-              Clinical Findings / Vitals <span className="text-red-700">*</span>
+            <label className="ss-label">
+              Clinical Findings / Vitals <span className="text-red-600">*</span>
             </label>
             <textarea
               required
               rows={2}
               value={clinicalFindings}
               onChange={(e) => setClinicalFindings(e.target.value)}
-              placeholder="Physical examination, vitals, observations..."
-              className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-[#F0F7F6] text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+              placeholder="Examination findings and vitals"
+              className="ss-textarea"
             />
           </div>
         </div>
@@ -271,45 +271,45 @@ export const DoctorConsultationModal: React.FC<DoctorConsultationModalProps> = (
         {/* Diagnosis & Treatment Plan */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-[#1A1918] font-semibold mb-1 font-mono uppercase tracking-wider text-[11px]">
-              Diagnosis / Clinical Assessment <span className="text-red-700">*</span>
+            <label className="ss-label">
+              Diagnosis / Clinical Assessment <span className="text-red-600">*</span>
             </label>
             <input
               type="text"
               required
               value={diagnosis}
               onChange={(e) => setDiagnosis(e.target.value)}
-              placeholder="e.g. Stage 1 Essential Hypertension"
-              className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-[#F0F7F6] font-bold text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+              placeholder="Primary diagnosis"
+              className="ss-input font-semibold"
             />
           </div>
 
           <div>
-            <label className="block text-[#1A1918] font-semibold mb-1 font-mono uppercase tracking-wider text-[11px]">
-              Treatment Plan <span className="text-red-700">*</span>
+            <label className="ss-label">
+              Treatment Plan <span className="text-red-600">*</span>
             </label>
             <input
               type="text"
               required
               value={treatmentPlan}
               onChange={(e) => setTreatmentPlan(e.target.value)}
-              placeholder="e.g. Diet modification and pharmacological therapy"
-              className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-[#F0F7F6] text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+              placeholder="Treatment plan"
+              className="ss-input"
             />
           </div>
         </div>
 
         {/* Prescribed Medicines Section */}
-        <div className="border border-[#D0E5E1] p-3 bg-white space-y-2.5">
-          <div className="flex items-center justify-between pb-1.5 border-b border-[#D0E5E1]">
-            <div className="flex items-center gap-1.5 font-bold text-[#1A1918]">
+        <div className="border border-[#D0E5E1] rounded-[2px] p-3.5 bg-white space-y-2.5">
+          <div className="flex items-center justify-between pb-2 border-b border-[#D0E5E1]">
+            <div className="flex items-center gap-1.5 font-medium text-[#0F172A] text-xs">
               <Pill className="w-3.5 h-3.5 text-[#0F766E]" />
-              <span className="font-mono uppercase tracking-wider text-[11px]">Prescribed Medications (E-Prescription)</span>
+              <span>Prescribed Medications</span>
             </div>
             <button
               type="button"
               onClick={handleAddMedicine}
-              className="flex items-center gap-1 px-2.5 py-1 bg-[#F0F7F6] hover:bg-[#D0E5E1] text-[#0F766E] border border-[#D0E5E1] font-mono text-[10px] font-semibold cursor-pointer"
+              className="flex items-center gap-1 px-2.5 py-1 bg-[#F0F7F6] hover:bg-[#D0E5E1] text-[#0F766E] border border-[#D0E5E1] rounded-[2px] text-xs font-medium cursor-pointer"
             >
               <Plus className="w-3 h-3" />
               <span>Add Medicine</span>
@@ -317,40 +317,40 @@ export const DoctorConsultationModal: React.FC<DoctorConsultationModalProps> = (
           </div>
 
           {medicines.length === 0 ? (
-            <div className="py-2 text-center text-[#7A746B] text-[11px] italic bg-[#F0F7F6]/50 border border-dashed border-[#D0E5E1]">
-              No medications prescribed yet. Click &ldquo;Add Medicine&rdquo; above to prescribe drugs.
+            <div className="py-2 text-center text-[#64748B] text-xs bg-[#F8FBFA] border border-dashed border-[#D0E5E1] rounded-[2px]">
+              No medications added. Select &ldquo;Add Medicine&rdquo; to prescribe a drug.
             </div>
           ) : (
             medicines.map((med, index) => (
               <div
                 key={index}
-                className="grid grid-cols-1 sm:grid-cols-12 gap-2 p-2 bg-[#F0F7F6] border border-[#D0E5E1] items-center"
+                className="grid grid-cols-1 sm:grid-cols-12 gap-2 p-2.5 bg-[#F8FBFA] border border-[#D0E5E1] rounded-[2px] items-center"
               >
                 <div className="sm:col-span-3">
                   <input
                     type="text"
-                    placeholder="Medicine Name"
+                    placeholder="Medication name"
                     value={med.name}
                     onChange={(e) => handleMedicineChange(index, "name", e.target.value)}
-                    className="w-full px-2 py-1 text-xs border border-[#B6D6D0] bg-white font-semibold text-[#1A1918] focus:ring-1 focus:ring-[#1A1918]"
+                    className="ss-input font-medium"
                   />
                 </div>
                 <div className="sm:col-span-2">
                   <input
                     type="text"
-                    placeholder="Dosage (40mg)"
+                    placeholder="Dosage"
                     value={med.dosage}
                     onChange={(e) => handleMedicineChange(index, "dosage", e.target.value)}
-                    className="w-full px-2 py-1 text-xs border border-[#B6D6D0] bg-white text-[#1A1918] focus:ring-1 focus:ring-[#1A1918]"
+                    className="ss-input"
                   />
                 </div>
                 <div className="sm:col-span-3">
                   <input
                     type="text"
-                    placeholder="Frequency (OD / BD)"
+                    placeholder="Frequency"
                     value={med.frequency}
                     onChange={(e) => handleMedicineChange(index, "frequency", e.target.value)}
-                    className="w-full px-2 py-1 text-xs border border-[#B6D6D0] bg-white text-[#1A1918] focus:ring-1 focus:ring-[#1A1918]"
+                    className="ss-input"
                   />
                 </div>
                 <div className="sm:col-span-3">
@@ -359,15 +359,15 @@ export const DoctorConsultationModal: React.FC<DoctorConsultationModalProps> = (
                     placeholder="Instructions"
                     value={med.instructions}
                     onChange={(e) => handleMedicineChange(index, "instructions", e.target.value)}
-                    className="w-full px-2 py-1 text-xs border border-[#B6D6D0] bg-white text-[#1A1918] focus:ring-1 focus:ring-[#1A1918]"
+                    className="ss-input"
                   />
                 </div>
                 <div className="sm:col-span-1 text-center">
                   <button
                     type="button"
                     onClick={() => handleRemoveMedicine(index)}
-                    className="text-[#8C877D] hover:text-red-700 p-1 cursor-pointer"
-                    title="Remove Medicine"
+                    className="text-[#64748B] hover:text-red-700 p-1 cursor-pointer"
+                    aria-label="Remove medication"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -378,18 +378,18 @@ export const DoctorConsultationModal: React.FC<DoctorConsultationModalProps> = (
         </div>
 
         {/* Recommended Laboratory Tests */}
-        <div className="border border-[#D0E5E1] p-3 bg-white space-y-2">
-          <div className="flex items-center justify-between pb-1.5 border-b border-[#D0E5E1]">
-            <div className="flex items-center gap-1.5 font-bold text-[#1A1918]">
+        <div className="border border-[#D0E5E1] rounded-[2px] p-3.5 bg-white space-y-2">
+          <div className="flex items-center justify-between pb-2 border-b border-[#D0E5E1]">
+            <div className="flex items-center gap-1.5 font-medium text-[#0F172A] text-xs">
               <FlaskConical className="w-3.5 h-3.5 text-[#0F766E]" />
-              <span className="font-mono uppercase tracking-wider text-[11px]">Recommended Diagnostic Orders</span>
+              <span>Recommended Diagnostic Orders</span>
             </div>
           </div>
 
           <div className="flex gap-2">
             <input
               type="text"
-              placeholder="Add test (e.g. Complete Blood Count, Lipid Panel)..."
+              placeholder="Diagnostic test name"
               value={newTestInput}
               onChange={(e) => setNewTestInput(e.target.value)}
               onKeyDown={(e) => {
@@ -398,35 +398,35 @@ export const DoctorConsultationModal: React.FC<DoctorConsultationModalProps> = (
                   handleAddTest();
                 }
               }}
-              className="flex-1 px-3 py-1.5 text-xs border border-[#B6D6D0] bg-[#F0F7F6] text-[#1A1918] focus:ring-1 focus:ring-[#1A1918]"
+              className="ss-input flex-1"
             />
             <Button
               type="button"
               variant="secondary"
               size="sm"
               onClick={handleAddTest}
-              className="rounded-none"
             >
               Add Test
             </Button>
           </div>
 
           {tests.length === 0 ? (
-            <div className="py-1 text-[#7A746B] text-[11px] italic">
-              No diagnostic tests ordered yet. Type a test name above and click &ldquo;Add Test&rdquo;.
+            <div className="py-1 text-[#64748B] text-xs">
+              No diagnostic tests ordered.
             </div>
           ) : (
             <div className="flex flex-wrap gap-1.5 pt-1">
               {tests.map((testName, i) => (
                 <span
                   key={i}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#F0F7F6] border border-[#D0E5E1] text-[#0F766E] font-mono text-xs font-semibold"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#F0F7F6] border border-[#D0E5E1] rounded-[2px] text-[#0F766E] text-xs font-medium"
                 >
                   <span>{testName}</span>
                   <button
                     type="button"
                     onClick={() => handleRemoveTest(i)}
-                    className="text-[#0F766E] hover:text-red-700 cursor-pointer font-bold"
+                    className="text-[#0F766E] hover:text-red-700 cursor-pointer font-semibold"
+                    aria-label={`Remove ${testName}`}
                   >
                     ×
                   </button>
@@ -439,27 +439,27 @@ export const DoctorConsultationModal: React.FC<DoctorConsultationModalProps> = (
         {/* Follow-up Date and Clinical Notes */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-[#1A1918] font-semibold mb-1 font-mono uppercase tracking-wider text-[11px]">
-              Follow-Up Review Date
+            <label className="ss-label">
+              Follow-Up Date <span className="text-[#64748B] font-normal">(Optional)</span>
             </label>
             <input
               type="date"
               value={followUpDate}
               onChange={(e) => setFollowUpDate(e.target.value)}
-              className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-[#F0F7F6] text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+              className="ss-input"
             />
           </div>
 
           <div>
-            <label className="block text-[#1A1918] font-semibold mb-1 font-mono uppercase tracking-wider text-[11px]">
-              Clinical Notes &amp; Guidance
+            <label className="ss-label">
+              Clinical Notes <span className="text-[#64748B] font-normal">(Optional)</span>
             </label>
             <input
               type="text"
               value={clinicalNotes}
               onChange={(e) => setClinicalNotes(e.target.value)}
-              placeholder="Special instructions or precautions..."
-              className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-[#F0F7F6] text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+              placeholder="Clinical notes and precautions"
+              className="ss-input"
             />
           </div>
         </div>

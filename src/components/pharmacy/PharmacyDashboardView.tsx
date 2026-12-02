@@ -234,10 +234,10 @@ export const PharmacyDashboardView: React.FC = () => {
               <Search className="w-4 h-4 absolute left-3 top-2.5 text-[#8C877D]" />
               <input
                 type="text"
-                placeholder="Search prescription ID, medication, or patient..."
+                placeholder="Search by prescription ID, medication, or patient"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 text-xs border border-[#B6D6D0] rounded-none focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918] bg-[#F0F7F6] text-[#1A1918]"
+                className="w-full h-9 pl-9 pr-3 text-xs border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white text-[#0F172A]"
               />
             </div>
 

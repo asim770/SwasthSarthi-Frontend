@@ -8,7 +8,6 @@ import {
   Search,
   User,
   Shield,
-  Sparkles,
 } from "lucide-react";
 import { NAV_ITEMS, type NavigationRoute } from "./navigation";
 import { useAuth } from "../../context/AuthContext";
@@ -129,7 +128,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
-              placeholder="Search navigation..."
+              placeholder="Search menu"
               value={navSearch}
               onChange={(e) => setNavSearch(e.target.value)}
               aria-label="Search navigation items"
@@ -230,10 +229,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {onOpenLogin && (
                   <button
                     onClick={onOpenLogin}
-                    className="w-full py-1.5 px-2 bg-[#1A1918] hover:bg-[#2A2928] text-white rounded-none text-xs font-medium transition-colors shadow-2xs cursor-pointer flex items-center justify-center gap-1.5"
+                    className="w-full py-1.5 px-2 bg-[#0F766E] hover:bg-[#0D655E] text-white rounded-[2px] text-xs font-medium transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                   >
-                    <Sparkles className="w-3 h-3 text-amber-300" />
-                    <span>Sign in with ABHA</span>
+                    <Shield className="w-3.5 h-3.5" />
+                    <span>Sign In</span>
                   </button>
                 )}
               </div>
@@ -320,7 +319,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           />
 
           {/* Drawer Surface */}
-          <div className="relative w-64 max-w-[80vw] h-full shadow-2xl z-10 animate-in slide-in-from-left duration-200">
+          <div className="relative w-64 max-w-[80vw] h-full shadow-lg z-10 animate-in slide-in-from-left duration-200">
             {sidebarContent}
           </div>
         </div>

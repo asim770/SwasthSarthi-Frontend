@@ -6,7 +6,6 @@ import {
   X,
   LogOut,
   ChevronDown,
-  Sparkles,
   CheckCircle,
   UserRound,
   MoreHorizontal,
@@ -293,15 +292,15 @@ export const GlassNavbar: React.FC<GlassNavbarProps> = ({
 
   return (
     <>
-      {/* Edge-to-Edge Transparent Header */}
-      <header className="sticky top-0 z-40 w-full bg-transparent backdrop-blur-md border-b border-[#D0E5E1]/40 transition-all duration-300">
+      {/* Edge-to-Edge Header */}
+      <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-sm border-b border-[#D0E5E1] transition-colors duration-200">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 h-16 sm:h-18 flex items-center justify-between gap-4">
-          {/* Left Section: Brand Logo & Stylized Emblem (identical to landing page) */}
+          {/* Left Section: Brand Logo & Stylized Emblem */}
           <div className="flex items-center gap-3">
             {/* Mobile menu trigger button */}
             <button
               onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-              className="lg:hidden p-2 text-[#1A1918] hover:bg-[#D0E5E1]/40 rounded-none transition-colors cursor-pointer shrink-0"
+              className="lg:hidden p-2 text-[#1A1918] hover:bg-[#D0E5E1]/40 rounded-[2px] transition-colors cursor-pointer shrink-0"
               aria-label="Toggle navigation menu"
             >
               {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -309,11 +308,11 @@ export const GlassNavbar: React.FC<GlassNavbarProps> = ({
 
             <button
               onClick={() => handleSelectRoute("landing")}
-              className="group flex items-center gap-3 transition-transform duration-200 hover:scale-[1.01] cursor-pointer text-left"
+              className="group flex items-center gap-3 transition-colors duration-150 cursor-pointer text-left"
               aria-label="SwaasthSaarthi Home"
             >
-              {/* Stylized sharp emblem */}
-              <div className="relative w-10 h-10 rounded-none bg-gradient-to-tr from-[#0F766E] via-[#14B8A6] to-[#5EEAD4] p-0.5 flex items-center justify-center shadow-xs">
+              {/* Brand emblem */}
+              <div className="relative w-10 h-10 rounded-[2px] bg-[#0F766E] p-0.5 flex items-center justify-center">
                 <div className="w-full h-full rounded-none flex items-center justify-center overflow-hidden bg-white">
                   <svg
                     viewBox="0 0 32 32"
@@ -518,7 +517,7 @@ export const GlassNavbar: React.FC<GlassNavbarProps> = ({
                 className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-none border border-[#1A1918] bg-[#1A1918] text-white hover:bg-[#2E2C2A] text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer shadow-2xs flex items-center gap-2"
               >
                 <LogIn className="w-3.5 h-3.5" />
-                <span>Patient Portal</span>
+                <span>Dashboard Portal</span>
               </button>
             ) : (
               <div className="relative shrink-0" ref={profileRef}>
@@ -528,7 +527,7 @@ export const GlassNavbar: React.FC<GlassNavbarProps> = ({
                   aria-label={`User account menu for ${user?.name}`}
                   title={user?.name}
                 >
-                  <div className="w-8 h-8 rounded-none bg-gradient-to-br from-[#0F766E] to-[#14B8A6] text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-xs border border-white">
+                  <div className="w-8 h-8 rounded-[2px] bg-[#0F766E] text-white font-semibold text-xs flex items-center justify-center shrink-0">
                     {getInitials(user?.name)}
                   </div>
                   <div className="hidden sm:flex flex-col text-left min-w-0">
@@ -653,13 +652,13 @@ export const GlassNavbar: React.FC<GlassNavbarProps> = ({
           />
 
           {/* Drawer Panel */}
-          <div className="relative w-72 max-w-[85vw] h-full z-10 animate-in slide-in-from-left duration-200 bg-[#F0F7F6] border-r border-[#D0E5E1] shadow-2xl p-4 flex flex-col justify-between">
+          <div className="relative w-72 max-w-[85vw] h-full z-10 animate-in slide-in-from-left duration-200 bg-white border-r border-[#D0E5E1] shadow-lg p-4 flex flex-col justify-between">
             <div className="w-full h-full flex flex-col justify-between text-[#191817]">
               <div className="space-y-4">
                 {/* Header inside drawer */}
                 <div className="flex items-center justify-between pb-3 border-b border-[#D0E5E1]">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-none bg-gradient-to-tr from-[#0F766E] to-[#14B8A6] p-0.5 flex items-center justify-center shadow-xs">
+                    <div className="w-8 h-8 rounded-[2px] bg-[#0F766E] p-0.5 flex items-center justify-center">
                       <div className="w-full h-full bg-white rounded-none flex items-center justify-center p-0.5">
                         <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-5 h-5">
                           <path
@@ -782,10 +781,10 @@ export const GlassNavbar: React.FC<GlassNavbarProps> = ({
                       setIsMobileMenuOpen(false);
                       onOpenLogin();
                     }}
-                    className="w-full py-2 bg-[#1A1918] hover:bg-[#2E2C2A] text-white rounded-none text-xs font-medium cursor-pointer flex items-center justify-center gap-1.5 shadow-xs"
+                    className="w-full py-2 bg-[#0F766E] hover:bg-[#0D655E] text-white rounded-[2px] text-xs font-medium cursor-pointer flex items-center justify-center gap-1.5"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                    <span>Sign In with ABHA</span>
+                    <LogIn className="w-3.5 h-3.5" />
+                    <span>Sign In</span>
                   </button>
                 )}
               </div>

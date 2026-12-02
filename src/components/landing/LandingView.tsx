@@ -194,10 +194,10 @@ export const LandingView: React.FC<LandingViewProps> = ({
               className="group flex items-center gap-3 transition-transform duration-200 hover:scale-[1.01]"
               aria-label="SwaasthSaarthi Home"
             >
-              {/* Stylized sharp emblem */}
+              {/* Brand emblem */}
               <div
-                className={`relative w-10 h-10 rounded-none bg-gradient-to-tr from-[#0F766E] via-[#14B8A6] to-[#5EEAD4] p-0.5 flex items-center justify-center transition-all duration-300 ${
-                  isScrolled ? "shadow-xs" : "shadow-md ring-1 ring-white/60"
+                className={`relative w-10 h-10 rounded-[2px] bg-[#0F766E] p-0.5 flex items-center justify-center transition-colors duration-200 ${
+                  isScrolled ? "shadow-2xs" : "shadow-sm"
                 }`}
               >
                 <div
@@ -281,7 +281,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-none border border-[#1A1918] bg-[#1A1918] text-white hover:bg-[#2E2C2A] text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer shadow-2xs flex items-center gap-2"
               >
                 <LogIn className="w-3.5 h-3.5" />
-                <span>Patient Portal</span>
+                <span>Dashboard Portal</span>
               </button>
             )}
 
@@ -514,7 +514,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-[#7A746B] max-w-xs">
-              Every clinical division connects seamlessly to your centralized longitudinal health record.
+              Clinical departments connect directly to each patient&apos;s longitudinal health record.
             </p>
           </div>
 
@@ -688,9 +688,9 @@ export const LandingView: React.FC<LandingViewProps> = ({
             {/* Brand column */}
             <div className="lg:col-span-6 space-y-4">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-none bg-gradient-to-tr from-[#0D9488] to-[#4E8C78] flex items-center justify-center p-0.5">
-                  <div className="w-full h-full bg-[#0D0C0B] rounded-none flex items-center justify-center">
-                    <div className="w-3.5 h-3.5 rounded-none bg-[#5EEAD4]" />
+                <div className="w-8 h-8 rounded-[2px] bg-[#0F766E] flex items-center justify-center p-0.5">
+                  <div className="w-full h-full bg-[#0D0C0B] rounded-[2px] flex items-center justify-center">
+                    <div className="w-3.5 h-3.5 rounded-[2px] bg-[#14B8A6]" />
                   </div>
                 </div>
                 <span className="text-xl font-medium text-white tracking-tight">
@@ -698,7 +698,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-[#9E988F] leading-relaxed max-w-md">
-                India's next-generation unified healthcare network and longitudinal records platform. Empowering patients, physicians, laboratories, and pharmacies through open ABDM standards.
+                Unified healthcare network and longitudinal records platform connecting patients, physicians, laboratories, and pharmacies using ABDM and FHIR standards.
               </p>
             </div>
 

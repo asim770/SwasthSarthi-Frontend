@@ -166,7 +166,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentPasswordVal) {
-      setPasswordChangeError("Please enter your current password.");
+      setPasswordChangeError("Current password is required.");
       return;
     }
     if (newPasswordVal.length < 8 || !/^(?=.*[A-Za-z])(?=.*\d).*$/.test(newPasswordVal)) {
@@ -470,7 +470,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     if (norm.includes("crit")) {
       return (
         <span className="px-2 py-0.5 bg-red-50 text-red-800 font-bold border border-red-200 text-[10px] tracking-wide inline-flex items-center gap-1">
-          <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse" />
+          <span className="w-1.5 h-1.5 rounded-full bg-red-600" />
           CRITICAL
         </span>
       );
@@ -515,22 +515,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   return (
     <div className="space-y-4 font-editorial-sans text-xs text-[#191817]">
+      {/* 1. PATIENT IDENTITY SUMMARY HEADER                                        */}
       {/* ========================================================================= */}
-      {/* 1. PREMIUM PATIENT IDENTITY & ARCHITECTURAL HERO BANNER                   */}
-      {/* ========================================================================= */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-white via-[#F8FBFA] to-[#E9F4F2] border border-[#D0E5E1] shadow-[0_8px_30px_rgba(15,118,110,0.06)] p-5 sm:p-7 space-y-5">
-        {/* Subtle decorative top hairline & ambient light orb */}
-        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#0F766E] via-[#14B8A6] to-[#0F766E]/20" />
-        <div className="absolute -top-20 -right-20 w-72 h-72 bg-gradient-to-br from-[#14B8A6]/10 to-[#0F766E]/5 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
+      <div className="relative bg-white border border-[#D0E5E1] border-t-2 border-t-[#0F766E] p-5 sm:p-6 space-y-5">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6">
           {/* Patient Details & Avatar */}
           <div className="flex items-start gap-4 sm:gap-5">
             <div className="relative shrink-0">
-              <div className="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-[#0F766E] to-[#14B8A6] text-white flex items-center justify-center font-editorial-serif font-bold text-xl sm:text-2xl shadow-[0_4px_16px_rgba(15,118,110,0.25)] border-2 border-white ring-1 ring-[#D0E5E1] rounded-none">
+              <div className="w-14 h-14 bg-[#0F766E] text-white flex items-center justify-center font-semibold text-xl border border-[#0F766E] rounded-[2px]">
                 {displayName.slice(0, 2).toUpperCase()}
               </div>
-              <div className="absolute -bottom-1 -right-1 bg-emerald-600 text-white p-0.5 shadow-xs border border-white" title="Verified Digital Record">
+              <div className="absolute -bottom-1 -right-1 bg-emerald-600 text-white p-0.5 border border-white rounded-[2px]" title="Verified Digital Record">
                 <Check className="w-3 h-3 stroke-[3]" />
               </div>
             </div>
@@ -587,7 +582,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {/* Right Action Hub: Permanent Patient ID & Quick Trigger Buttons */}
           <div className="flex flex-col sm:flex-row xl:flex-row items-stretch sm:items-center gap-3 shrink-0">
             {/* Permanent Patient ID Vault Box */}
-            <div className="bg-white/90 backdrop-blur-xs border border-[#D0E5E1] px-4 py-2.5 shadow-2xs flex items-center justify-between sm:justify-start gap-4">
+            <div className="bg-[#F8FBFA] border border-[#D0E5E1] rounded-[2px] px-4 py-2.5 flex items-center justify-between sm:justify-start gap-4">
               <div>
                 <div className="text-[9px] font-mono font-bold text-[#7A746B] uppercase tracking-wider flex items-center gap-1">
                   <Lock className="w-2.5 h-2.5 text-[#0F766E]" />
@@ -1137,8 +1132,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         <Pill className="w-3.5 h-3.5 text-[#0F766E]" />
                         <span>Active Prescription Regimen</span>
                       </span>
-                      <span className="text-[10px] font-bold bg-emerald-50 text-emerald-800 px-2 py-0.5 border border-emerald-200 uppercase tracking-wide flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
+                      <span className="text-[10px] font-semibold bg-emerald-50 text-emerald-800 px-2 py-0.5 border border-emerald-200 uppercase tracking-wide flex items-center gap-1">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
                         Ongoing
                       </span>
                     </div>
@@ -1230,7 +1225,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by title, physician name, hospital facility..."
+                placeholder="Search by title, clinician, or facility"
                 className="w-full pl-8 pr-3 py-2 text-xs border border-[#B6D6D0] bg-white text-[#191817] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E]"
               />
               <Search className="w-3.5 h-3.5 text-[#7A746B] absolute left-2.5 top-2.5" />
@@ -1548,21 +1543,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <h2 className="text-base font-editorial-serif font-bold text-[#191817]">
               Longitudinal Chronological Health Timeline
             </h2>
-            <p className="text-[11px] text-[#5C574F]">
-              Seamless unified timeline weaving together lab evaluations, clinical encounters, prescriptions, and pharmacy fulfillments.
+            <p className="text-xs text-[#64748B]">
+              Chronological view of laboratory evaluations, clinical encounters, prescriptions, and pharmacy fulfillments.
             </p>
           </div>
 
           {allUnifiedRecords.length === 0 ? (
-            <div className="text-center py-12 text-[#7A746B] space-y-2 bg-[#F8FBFA] border border-[#D0E5E1]">
-              <Clock className="w-9 h-9 mx-auto text-[#B6D6D0]" />
-              <p className="font-semibold text-xs text-[#191817]">No events recorded on your timeline yet.</p>
-              <p className="text-[11px] text-[#7A746B]">
-                Hospital visits, lab evaluations, and prescriptions will form an interconnected chronological timeline here.
+            <div className="text-center py-12 text-[#64748B] space-y-2 bg-[#F8FBFA] border border-[#D0E5E1]">
+              <Clock className="w-8 h-8 mx-auto text-[#94A3B8]" />
+              <p className="font-medium text-xs text-[#0F172A]">No events recorded on your timeline yet.</p>
+              <p className="text-xs text-[#64748B]">
+                Hospital visits, lab evaluations, and prescriptions will appear here.
               </p>
             </div>
           ) : (
-            <div className="relative pl-7 space-y-5 before:absolute before:left-3 before:top-2 before:bottom-2 before:w-[2px] before:bg-gradient-to-b before:from-[#0F766E] before:via-[#14B8A6] before:to-[#D0E5E1]">
+            <div className="relative pl-7 space-y-5 before:absolute before:left-3 before:top-2 before:bottom-2 before:w-[2px] before:bg-[#D0E5E1]">
               {allUnifiedRecords.map((item, idx) => {
                 const meta = getCategoryMeta(item.category);
                 const MetaIcon = meta.icon;
@@ -1972,22 +1967,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-[#191817] mb-1">
-              Current Password
+            <label className="ss-label">
+              Current Password <span className="text-red-600">*</span>
             </label>
             <input
               type="password"
               required
               value={currentPasswordVal}
               onChange={(e) => setCurrentPasswordVal(e.target.value)}
-              placeholder="Enter current password"
-              className="w-full px-3 py-2 text-xs border border-[#B6D6D0] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] bg-[#F0F7F6] focus:bg-white text-[#191817]"
+              placeholder="Current password"
+              className="ss-input"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#191817] mb-1">
-              New Password
+            <label className="ss-label">
+              New Password <span className="text-red-600">*</span>
             </label>
             <div className="relative">
               <input
@@ -1996,13 +1991,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 minLength={8}
                 value={newPasswordVal}
                 onChange={(e) => setNewPasswordVal(e.target.value)}
-                placeholder="Min 8 chars (letter + number)"
-                className="w-full px-3 py-2 text-xs border border-[#B6D6D0] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] bg-[#F0F7F6] focus:bg-white text-[#191817] pr-8"
+                placeholder="New password"
+                className="ss-input pr-8"
               />
               <button
                 type="button"
                 onClick={() => setShowChangePassword((p: boolean) => !p)}
-                className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-[#7A746B] hover:text-[#191817]"
+                className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-[#64748B] hover:text-[#0F172A] cursor-pointer"
+                aria-label="Toggle password visibility"
               >
                 {showChangePassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
               </button>
@@ -2010,16 +2006,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#191817] mb-1">
-              Confirm New Password
+            <label className="ss-label">
+              Confirm New Password <span className="text-red-600">*</span>
             </label>
             <input
               type={showChangePassword ? "text" : "password"}
               required
               value={confirmNewPasswordVal}
               onChange={(e) => setConfirmNewPasswordVal(e.target.value)}
-              placeholder="Re-enter new password"
-              className="w-full px-3 py-2 text-xs border border-[#B6D6D0] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] bg-[#F0F7F6] focus:bg-white text-[#191817]"
+              placeholder="Confirm new password"
+              className="ss-input"
             />
           </div>
 

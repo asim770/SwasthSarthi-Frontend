@@ -49,7 +49,7 @@ export const Dialog: React.FC<DialogProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-slate-900/45 transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -59,16 +59,16 @@ export const Dialog: React.FC<DialogProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="dialog-title"
-        className={`relative w-full ${maxWidthStyles[maxWidth]} bg-white rounded-none shadow-[0_16px_48px_rgba(26,25,24,0.14)] border border-[#D0E5E1] z-10 overflow-hidden transform transition-all`}
+        className={`relative w-full ${maxWidthStyles[maxWidth]} bg-white rounded-[2px] shadow-lg border border-[#D0E5E1] z-10 overflow-hidden transition-all`}
       >
         {/* Header */}
-        <div className="flex items-start justify-between p-5 pb-4 border-b border-[#D0E5E1]">
+        <div className="flex items-start justify-between px-5 py-4 border-b border-[#D0E5E1]">
           <div>
-            <h2 id="dialog-title" className="text-base font-editorial-serif font-bold text-[#191817]">
+            <h2 id="dialog-title" className="text-base font-semibold text-[#0F172A]">
               {title}
             </h2>
             {description && (
-              <p className="text-xs text-[#5C574F] mt-1 leading-relaxed">
+              <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
                 {description}
               </p>
             )}
@@ -76,20 +76,20 @@ export const Dialog: React.FC<DialogProps> = ({
           <button
             onClick={onClose}
             aria-label="Close dialog"
-            className="text-[#7A746B] hover:text-[#191817] rounded-none p-1 hover:bg-[#F0F7F6] transition-colors cursor-pointer border border-transparent hover:border-[#D0E5E1]"
+            className="text-[#64748B] hover:text-[#0F172A] rounded-[2px] p-1 hover:bg-[#F0F7F6] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body Content */}
-        <div className="p-5 max-h-[70vh] overflow-y-auto text-sm text-[#5C574F]">
+        <div className="p-5 max-h-[72vh] overflow-y-auto text-sm text-[#334155]">
           {children}
         </div>
 
         {/* Footer */}
         {footer && (
-          <div className="p-4 bg-[#F0F7F6] border-t border-[#D0E5E1] flex items-center justify-end gap-2.5">
+          <div className="px-5 py-3.5 bg-[#F8FBFA] border-t border-[#D0E5E1] flex items-center justify-end gap-2.5">
             {footer}
           </div>
         )}

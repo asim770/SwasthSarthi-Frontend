@@ -2,9 +2,6 @@ import React, { useState, useEffect } from "react";
 import { Dialog } from "../ui/Dialog";
 import { Button } from "../ui/Button";
 import {
-  FlaskConical,
-  Building2,
-  User,
   AlertCircle,
   FileCheck2,
 } from "lucide-react";
@@ -143,14 +140,13 @@ export const CreateLabOrderModal: React.FC<CreateLabOrderModalProps> = ({
 
         {/* Patient Selection */}
         <div>
-          <label className="block font-semibold text-[#1A1918] mb-1.5 flex items-center gap-1.5">
-            <User className="w-3.5 h-3.5 text-[#0F766E]" />
-            Target Patient
+          <label className="ss-label">
+            Target Patient <span className="text-red-600">*</span>
           </label>
           <select
             value={selectedPatientId}
             onChange={(e) => setSelectedPatientId(e.target.value)}
-            className="w-full px-3.5 py-2.5 border border-[#B6D6D0] rounded-none bg-[#F0F7F6] text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918] text-xs"
+            className="ss-select"
             required
           >
             {patients.map((p) => (
@@ -163,14 +159,13 @@ export const CreateLabOrderModal: React.FC<CreateLabOrderModalProps> = ({
 
         {/* Test Selection from Catalog */}
         <div>
-          <label className="block font-semibold text-[#1A1918] mb-1.5 flex items-center gap-1.5">
-            <FlaskConical className="w-3.5 h-3.5 text-[#0F766E]" />
-            Clinical Test Catalogue
+          <label className="ss-label">
+            Clinical Test Catalogue <span className="text-red-600">*</span>
           </label>
           <select
             value={selectedCatalogItem}
             onChange={(e) => handleSelectCatalog(e.target.value)}
-            className="w-full px-3.5 py-2.5 border border-[#B6D6D0] rounded-none bg-[#F0F7F6] text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918] text-xs font-mono"
+            className="ss-select font-mono"
           >
             {LAB_CATALOG.map((item) => (
               <option key={item.code} value={item.name}>
@@ -183,14 +178,13 @@ export const CreateLabOrderModal: React.FC<CreateLabOrderModalProps> = ({
         {/* Target Facility & Priority */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block font-semibold text-[#1A1918] mb-1.5 flex items-center gap-1.5">
-              <Building2 className="w-3.5 h-3.5 text-[#0F766E]" />
-              Target Laboratory Facility
+            <label className="ss-label">
+              Target Laboratory Facility <span className="text-red-600">*</span>
             </label>
             <select
               value={targetFacility}
               onChange={(e) => setTargetFacility(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-[#B6D6D0] rounded-none bg-[#F0F7F6] text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918] text-xs"
+              className="ss-select"
             >
               {TARGET_FACILITIES.map((fac) => (
                 <option key={fac} value={fac}>
@@ -201,13 +195,13 @@ export const CreateLabOrderModal: React.FC<CreateLabOrderModalProps> = ({
           </div>
 
           <div>
-            <label className="block font-semibold text-[#1A1918] mb-1.5">
+            <label className="ss-label">
               Order Priority
             </label>
             <select
               value={priority}
               onChange={(e) => setPriority(e.target.value as "ROUTINE" | "URGENT" | "STAT")}
-              className="w-full px-3.5 py-2.5 border border-[#B6D6D0] rounded-none bg-[#F0F7F6] text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918] text-xs font-mono font-semibold"
+              className="ss-select font-medium"
             >
               <option value="ROUTINE">Routine</option>
               <option value="URGENT">Urgent (24h)</option>
@@ -218,15 +212,15 @@ export const CreateLabOrderModal: React.FC<CreateLabOrderModalProps> = ({
 
         {/* Clinical Instructions */}
         <div>
-          <label className="block font-semibold text-[#1A1918] mb-1.5">
-            Specimen Intake Instructions
+          <label className="ss-label">
+            Specimen Intake Instructions <span className="text-[#64748B] font-normal">(Optional)</span>
           </label>
           <textarea
             value={instructions}
             onChange={(e) => setInstructions(e.target.value)}
             rows={2}
-            className="w-full px-3.5 py-2.5 border border-[#B6D6D0] rounded-none bg-[#F0F7F6] text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918] text-xs"
-            placeholder="E.g., 12-hour fasting, EDTA tube, refrigerated transport..."
+            className="ss-textarea"
+            placeholder="Specimen collection and handling notes"
           />
         </div>
 

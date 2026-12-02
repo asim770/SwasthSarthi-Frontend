@@ -506,10 +506,10 @@ export function AdminManagementView() {
                 <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-[#7A746B]" />
                 <input
                   type="text"
-                  placeholder="Search facilities by name or ID..."
+                  placeholder="Search facilities by name or ID"
                   value={instSearch}
                   onChange={(e) => setInstSearch(e.target.value)}
-                  className="w-full pl-8 pr-3 py-1.5 text-xs border border-[#D0E5E1] bg-[#F8FBFA] focus:bg-white rounded-none focus:outline-none focus:border-[#0F766E] transition-colors"
+                  className="w-full h-9 pl-8 pr-3 text-xs border border-[#CBD5E1] bg-white rounded-[2px] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 transition-colors"
                 />
               </div>
 
@@ -664,10 +664,10 @@ export function AdminManagementView() {
                 <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-[#7A746B]" />
                 <input
                   type="text"
-                  placeholder="Search practitioners by name or ABHA..."
+                  placeholder="Search practitioners by name or ABHA"
                   value={practSearch}
                   onChange={(e) => setPractSearch(e.target.value)}
-                  className="w-full pl-8 pr-3 py-1.5 text-xs border border-[#D0E5E1] bg-[#F8FBFA] focus:bg-white rounded-none focus:outline-none focus:border-[#0F766E] transition-colors"
+                  className="w-full h-9 pl-8 pr-3 text-xs border border-[#CBD5E1] bg-white rounded-[2px] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 transition-colors"
                 />
               </div>
 
@@ -802,13 +802,13 @@ export function AdminManagementView() {
                 <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-[#7A746B]" />
                 <input
                   type="text"
-                  placeholder="Search by name, email, Patient ID, ABHA..."
+                  placeholder="Search by name, email, Patient ID, or ABHA"
                   value={userSearch}
                   onChange={(e) => {
                     setUserSearch(e.target.value);
                     setUserPage(1);
                   }}
-                  className="w-full pl-8 pr-3 py-1.5 text-xs border border-[#D0E5E1] bg-[#F8FBFA] focus:bg-white rounded-none focus:outline-none focus:border-[#0F766E] transition-colors"
+                  className="w-full h-9 pl-8 pr-3 text-xs border border-[#CBD5E1] bg-white rounded-[2px] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 transition-colors"
                 />
               </div>
 
@@ -1109,8 +1109,8 @@ export function AdminManagementView() {
 
       {/* USER STATUS CONFIRMATION MODAL */}
       {userStatusTarget && (
-        <div className="fixed inset-0 z-50 bg-[#1A1918]/50 backdrop-blur-xs flex items-center justify-center p-4 font-editorial-sans">
-          <div className="bg-white rounded-none max-w-md w-full p-6 shadow-2xl border border-[#D0E5E1] animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4">
+          <div className="bg-white rounded-[2px] max-w-md w-full p-6 shadow-lg border border-[#D0E5E1] animate-in fade-in zoom-in-95 duration-150">
             <h3 className="text-base font-editorial-serif font-bold text-[#1A1918] mb-2 flex items-center gap-2">
               <ShieldAlert className="w-4 h-4 text-amber-600" />
               Confirm Account {userStatusAction === "suspend" ? "Suspension" : "Reactivation"}
@@ -1151,51 +1151,52 @@ export function AdminManagementView() {
 
       {/* REGISTER INSTITUTION MODAL */}
       {isRegisterModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#1A1918]/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-none max-w-lg w-full p-6 shadow-2xl border border-[#D0E5E1] animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4">
+          <div className="bg-white rounded-[2px] max-w-lg w-full p-6 shadow-lg border border-[#D0E5E1] animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-[#D0E5E1]">
-              <h3 className="text-base font-editorial-serif font-bold text-[#1A1918] flex items-center gap-2">
+              <h3 className="text-base font-semibold text-[#0F172A] flex items-center gap-2">
                 <Building2 className="w-4 h-4 text-[#0F766E]" />
                 Register Healthcare Facility
               </h3>
               <button
                 onClick={() => setIsRegisterModalOpen(false)}
-                className="text-[#7A746B] hover:text-[#1A1918] p-1 cursor-pointer"
+                className="text-[#64748B] hover:text-[#0F172A] p-1 cursor-pointer"
+                aria-label="Close modal"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {registerError && (
-              <div className="my-3 p-2.5 bg-rose-50 border border-rose-200 rounded-none text-rose-700 text-xs font-mono">
+              <div className="my-3 p-2.5 bg-rose-50 border border-rose-200 rounded-[2px] text-rose-700 text-xs">
                 {registerError}
               </div>
             )}
 
             <form onSubmit={handleRegisterInstitution} className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#1A1918] mb-1">
-                  Institution Name *
+                <label className="ss-label">
+                  Institution Name <span className="text-red-600">*</span>
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. AIIMS Delhi or Fortis Healthcare"
+                  placeholder="Healthcare facility name"
                   value={newInstName}
                   onChange={(e) => setNewInstName(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-[#D0E5E1] bg-[#F8FBFA] focus:bg-white rounded-none focus:outline-none focus:border-[#0F766E]"
+                  className="ss-input"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#1A1918] mb-1">
+                  <label className="ss-label">
                     Facility Type
                   </label>
                   <select
                     value={newInstType}
                     onChange={(e) => setNewInstType(e.target.value as FacilityType)}
-                    className="w-full px-3 py-2 text-xs border border-[#D0E5E1] bg-[#F8FBFA] rounded-none text-[#1A1918] focus:outline-none focus:border-[#0F766E]"
+                    className="ss-select"
                   >
                     <option value="HOSPITAL">Hospital</option>
                     <option value="LABORATORY">Diagnostic Lab</option>
@@ -1204,54 +1205,56 @@ export function AdminManagementView() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#1A1918] mb-1">
+                  <label className="ss-label">
                     City
                   </label>
                   <input
                     type="text"
+                    placeholder="City"
                     value={newInstCity}
                     onChange={(e) => setNewInstCity(e.target.value)}
-                    className="w-full px-3 py-2 text-xs border border-[#D0E5E1] bg-[#F8FBFA] rounded-none text-[#1A1918] focus:outline-none focus:border-[#0F766E]"
+                    className="ss-input"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#1A1918] mb-1">
+                  <label className="ss-label">
                     Contact Phone
                   </label>
                   <input
                     type="text"
+                    placeholder="Phone number"
                     value={newInstPhone}
                     onChange={(e) => setNewInstPhone(e.target.value)}
-                    className="w-full px-3 py-2 text-xs border border-[#D0E5E1] bg-[#F8FBFA] rounded-none font-mono text-[#1A1918] focus:outline-none focus:border-[#0F766E]"
+                    className="ss-input font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#1A1918] mb-1">
+                  <label className="ss-label">
                     Contact Email
                   </label>
                   <input
                     type="email"
-                    placeholder="contact@facility.org"
+                    placeholder="Email address"
                     value={newInstEmail}
                     onChange={(e) => setNewInstEmail(e.target.value)}
-                    className="w-full px-3 py-2 text-xs border border-[#D0E5E1] bg-[#F8FBFA] rounded-none text-[#1A1918] focus:outline-none focus:border-[#0F766E]"
+                    className="ss-input"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#1A1918] mb-1">
-                  HFR Registry ID (Optional)
+                <label className="ss-label">
+                  HFR Registry ID <span className="text-[#64748B] font-normal">(Optional)</span>
                 </label>
                 <input
                   type="text"
-                  placeholder="IN-HFR-2026-XXXX"
+                  placeholder="HFR registry identifier"
                   value={newInstHfrId}
                   onChange={(e) => setNewInstHfrId(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-[#D0E5E1] bg-[#F8FBFA] rounded-none font-mono text-[#1A1918] focus:outline-none focus:border-[#0F766E]"
+                  className="ss-input font-mono"
                 />
               </div>
 
@@ -1280,8 +1283,8 @@ export function AdminManagementView() {
 
       {/* DECISION / REVIEW MODAL */}
       {reviewTarget && (
-        <div className="fixed inset-0 z-50 bg-[#1A1918]/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-none max-w-md w-full p-6 shadow-2xl border border-[#D0E5E1] animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4">
+          <div className="bg-white rounded-[2px] max-w-md w-full p-6 shadow-lg border border-[#D0E5E1] animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-[#D0E5E1] mb-4">
               <h3 className="text-base font-editorial-serif font-bold text-[#1A1918]">
                 Review Credential Status
@@ -1348,15 +1351,15 @@ export function AdminManagementView() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#1A1918] mb-1">
-                  Justification / Regulatory Note
+                <label className="ss-label">
+                  Verification Notes
                 </label>
                 <textarea
                   rows={3}
-                  placeholder="Add justification or compliance verification notes..."
+                  placeholder="Verification and compliance notes"
                   value={reviewReason}
                   onChange={(e) => setReviewReason(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-[#D0E5E1] bg-[#F8FBFA] focus:bg-white rounded-none focus:outline-none focus:border-[#0F766E] text-[#1A1918]"
+                  className="ss-textarea"
                 />
               </div>
 
@@ -1386,8 +1389,8 @@ export function AdminManagementView() {
 
       {/* FACILITY CHANGE HISTORY DRAWER */}
       {selectedFacilityHistory && (
-        <div className="fixed inset-0 z-50 bg-[#1A1918]/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-none max-w-lg w-full p-6 shadow-2xl border border-[#D0E5E1] animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4">
+          <div className="bg-white rounded-[2px] max-w-lg w-full p-6 shadow-lg border border-[#D0E5E1] animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-[#D0E5E1] mb-4">
               <div>
                 <h3 className="text-base font-editorial-serif font-bold text-[#1A1918]">Facility Status Audit Trail</h3>

@@ -7,7 +7,7 @@ export const Card: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
 }) => {
   return (
     <div
-      className={`bg-white border border-[#D0E5E1] rounded-none shadow-[0_4px_20px_rgba(26,25,24,0.04)] overflow-hidden transition-all ${className}`}
+      className={`bg-white border border-[#D0E5E1] rounded-[2px] shadow-2xs overflow-hidden transition-colors ${className}`}
       {...props}
     >
       {children}
@@ -21,7 +21,7 @@ export const CardHeader: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
   ...props
 }) => {
   return (
-    <div className={`p-5 pb-3 border-b border-[#D0E5E1] ${className}`} {...props}>
+    <div className={`px-5 py-4 border-b border-[#D0E5E1] ${className}`} {...props}>
       {children}
     </div>
   );
@@ -33,7 +33,7 @@ export const CardTitle: React.FC<React.HTMLAttributes<HTMLHeadingElement>> = ({
   ...props
 }) => {
   return (
-    <h3 className={`text-base font-editorial-serif font-bold text-[#191817] tracking-tight ${className}`} {...props}>
+    <h3 className={`text-base font-semibold text-[#0F172A] tracking-tight ${className}`} {...props}>
       {children}
     </h3>
   );
@@ -45,7 +45,7 @@ export const CardDescription: React.FC<React.HTMLAttributes<HTMLParagraphElement
   ...props
 }) => {
   return (
-    <p className={`text-xs text-[#5C574F] mt-1 leading-relaxed ${className}`} {...props}>
+    <p className={`text-xs text-[#64748B] mt-1 leading-relaxed ${className}`} {...props}>
       {children}
     </p>
   );
@@ -69,7 +69,7 @@ export const CardFooter: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
   ...props
 }) => {
   return (
-    <div className={`p-4 bg-[#F0F7F6] border-t border-[#D0E5E1] flex items-center justify-between ${className}`} {...props}>
+    <div className={`px-5 py-3.5 bg-[#F8FBFA] border-t border-[#D0E5E1] flex items-center justify-between ${className}`} {...props}>
       {children}
     </div>
   );

@@ -123,53 +123,53 @@ export const DirectDispenseModal: React.FC<DirectDispenseModalProps> = ({
           </div>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-[#F0F7F6] border border-[#D0E5E1]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 bg-[#F8FBFA] border border-[#D0E5E1] rounded-[2px]">
           <div>
-            <label className="block text-[#1A1918] font-semibold mb-1">
-              Prescription ID <span className="text-red-500">*</span>
+            <label className="ss-label">
+              Prescription ID <span className="text-red-600">*</span>
             </label>
             <input
               type="text"
               required
               value={prescriptionId}
               onChange={(e) => setPrescriptionId(e.target.value)}
-              placeholder="e.g. RX-2026-..."
-              className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-white font-mono font-bold text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+              placeholder="Prescription ID"
+              className="ss-input font-mono font-semibold"
             />
           </div>
 
           <div>
-            <label className="block text-[#1A1918] font-semibold mb-1">
-              Patient ID
+            <label className="ss-label">
+              Patient ID <span className="text-[#64748B] font-normal">(Optional)</span>
             </label>
             <input
               type="text"
               value={patientId}
               onChange={(e) => setPatientId(e.target.value)}
-              placeholder="e.g. SS-PAT-000001"
-              className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-white font-mono font-bold text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+              placeholder="Patient ID"
+              className="ss-input font-mono font-semibold"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-[#1A1918] font-semibold mb-1">
-              Medicine Dispensed <span className="text-red-500">*</span>
+            <label className="ss-label">
+              Medication Dispensed <span className="text-red-600">*</span>
             </label>
             <input
               type="text"
               required
               value={medicineName}
               onChange={(e) => setMedicineName(e.target.value)}
-              placeholder="e.g. Telmisartan 40mg Tablets"
-              className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-white font-bold text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+              placeholder="Medication name"
+              className="ss-input font-medium"
             />
           </div>
 
           <div>
-            <label className="block text-[#1A1918] font-semibold mb-1">
-              Quantity to Dispense <span className="text-red-500">*</span>
+            <label className="ss-label">
+              Quantity to Dispense <span className="text-red-600">*</span>
             </label>
             <input
               type="number"
@@ -177,49 +177,49 @@ export const DirectDispenseModal: React.FC<DirectDispenseModalProps> = ({
               min={1}
               value={quantity}
               onChange={(e) => setQuantity(Number(e.target.value))}
-              className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-white font-mono font-bold text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+              className="ss-input font-mono font-semibold"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-[#1A1918] font-semibold mb-1">
-              Batch / Lot Number <span className="text-red-500">*</span>
+            <label className="ss-label">
+              Batch / Lot Number <span className="text-red-600">*</span>
             </label>
             <input
               type="text"
               required
               value={batchNumber}
               onChange={(e) => setBatchNumber(e.target.value)}
-              placeholder="e.g. BATCH-2026-X1"
-              className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-white font-mono text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+              placeholder="Batch or lot number"
+              className="ss-input font-mono"
             />
           </div>
 
           <div>
-            <label className="block text-[#1A1918] font-semibold mb-1">
-              Dispensing Pharmacist Information
+            <label className="ss-label">
+              Dispensing Pharmacist <span className="text-[#64748B] font-normal">(Optional)</span>
             </label>
             <input
               type="text"
               value={pharmacistName}
               onChange={(e) => setPharmacistName(e.target.value)}
-              placeholder="e.g. R.Ph Name"
-              className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-white text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+              placeholder="Pharmacist name"
+              className="ss-input"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-[#1A1918] font-semibold mb-1">
+            <label className="ss-label">
               Fulfillment Status
             </label>
             <select
               value={dispenseStatus}
               onChange={(e) => setDispenseStatus(e.target.value as "COMPLETE" | "PARTIAL")}
-              className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-white text-[#1A1918] font-semibold focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+              className="ss-select font-medium"
             >
               <option value="COMPLETE">Complete Dispensation (Full Quantity)</option>
               <option value="PARTIAL">Partial Dispensation (Partial Supply)</option>
@@ -227,29 +227,29 @@ export const DirectDispenseModal: React.FC<DirectDispenseModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-[#1A1918] font-semibold mb-1">
-              Substitution Information (if permitted)
+            <label className="ss-label">
+              Substitution Details <span className="text-[#64748B] font-normal">(Optional)</span>
             </label>
             <input
               type="text"
               value={substitutionInfo}
               onChange={(e) => setSubstitutionInfo(e.target.value)}
-              placeholder="None or Generic Equivalent..."
-              className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-white text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+              placeholder="Generic equivalent or none"
+              className="ss-input"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-[#1A1918] font-semibold mb-1">
-            Pharmacist Dispensing Notes &amp; Guidance
+          <label className="ss-label">
+            Dispensing Notes <span className="text-[#64748B] font-normal">(Optional)</span>
           </label>
           <textarea
             rows={2}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Special dosage counselling or administration instructions..."
-            className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-white text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+            placeholder="Administration and counselling notes"
+            className="ss-textarea"
           />
         </div>
 

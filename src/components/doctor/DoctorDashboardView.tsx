@@ -391,8 +391,8 @@ export const DoctorDashboardView: React.FC = () => {
               Access Patient Records by Patient ID / ABHA Address
             </h3>
           </div>
-          <p className="text-xs text-[#5C574F] mt-1 leading-relaxed">
-            Enter any unique Patient ID (e.g. <span className="font-mono text-[#0F766E] font-bold">SS-PAT-000063</span>) or ABHA Address to access their longitudinal history, all diagnostic reports, and previous doctor treatments.
+          <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
+            Search by Patient ID or ABHA address to review longitudinal history, diagnostic reports, and prior treatments.
           </p>
         </div>
 
@@ -404,13 +404,13 @@ export const DoctorDashboardView: React.FC = () => {
           className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1"
         >
           <div className="relative flex-1">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#7A746B]" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]" />
             <input
               type="text"
               value={patientLookupId}
               onChange={(e) => setPatientLookupId(e.target.value)}
-              placeholder="Enter Patient ID (e.g. SS-PAT-000063) or ABHA Address..."
-              className="w-full pl-9 pr-3 py-2 text-xs font-mono rounded-none border border-[#B6D6D0] bg-[#F0F7F6]/60 focus:bg-white focus:outline-none focus:border-[#1A1918] transition-all"
+              placeholder="Patient ID or ABHA address"
+              className="w-full h-9 pl-9 pr-3 text-xs font-mono rounded-[2px] border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 transition-colors"
             />
           </div>
           <Button

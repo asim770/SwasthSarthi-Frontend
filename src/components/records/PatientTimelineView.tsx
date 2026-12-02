@@ -449,10 +449,10 @@ export const PatientTimelineView: React.FC = () => {
                   <Search className="w-4 h-4 text-[#8C877D] absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
-                    placeholder="Enter Patient ID (e.g. SS-PAT-000001)..."
+                    placeholder="Patient ID or ABHA address"
                     value={patientIdInput}
                     onChange={(e) => setPatientIdInput(e.target.value)}
-                    className="w-full pl-9 pr-3 py-1.5 bg-[#F0F7F6] border border-[#B6D6D0] rounded-none text-xs font-mono font-bold text-[#1A1918] placeholder-[#8C877D] focus:outline-none focus:ring-1 focus:ring-[#1A1918]"
+                    className="w-full h-9 pl-9 pr-3 bg-white border border-[#CBD5E1] rounded-[2px] text-xs font-mono font-medium text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                   />
                 </div>
                 <Button
@@ -564,7 +564,7 @@ export const PatientTimelineView: React.FC = () => {
               <Search className="w-3.5 h-3.5 text-[#7A746B] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="Search by diagnosis, physician, facility, or test..."
+                placeholder="Search by diagnosis, clinician, facility, or test"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-9 pr-3 py-2 bg-[#F0F7F6] border border-[#D0E5E1] rounded-none text-xs text-[#191817] placeholder-[#7A746B] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"

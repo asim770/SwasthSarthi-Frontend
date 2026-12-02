@@ -382,39 +382,40 @@ export const CreatePrescriptionModal: React.FC<CreatePrescriptionModalProps> = (
                     />
                   </div>
                   <div className="col-span-2">
-                    <label className="text-[10px] text-[#69655E] font-medium font-mono">Dosage</label>
+                    <label className="text-xs text-[#475569] font-medium block mb-1">Dosage</label>
                     <input
                       type="text"
                       value={med.dosage}
                       onChange={(e) => handleMedicationChange(idx, "dosage", e.target.value)}
-                      placeholder="e.g. 20 mg"
-                      className="w-full px-2.5 py-1.5 text-xs border border-[#B6D6D0] rounded-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918] text-[#1A1918] bg-white"
+                      placeholder="Dosage"
+                      className="ss-input"
                     />
                   </div>
                   <div className="col-span-2">
-                    <label className="text-[10px] text-[#69655E] font-medium font-mono">Route</label>
+                    <label className="text-xs text-[#475569] font-medium block mb-1">Route</label>
                     <input
                       type="text"
                       value={med.route}
                       onChange={(e) => handleMedicationChange(idx, "route", e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs border border-[#B6D6D0] rounded-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918] text-[#1A1918] bg-white"
+                      placeholder="Route"
+                      className="ss-input"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-12 gap-2">
                   <div className="col-span-5">
-                    <label className="text-[10px] text-[#69655E] font-medium font-mono">Frequency & Timing</label>
+                    <label className="text-xs text-[#475569] font-medium block mb-1">Frequency &amp; Timing</label>
                     <input
                       type="text"
                       value={med.frequency}
                       onChange={(e) => handleMedicationChange(idx, "frequency", e.target.value)}
-                      placeholder="e.g. Once daily at bedtime"
-                      className="w-full px-2.5 py-1.5 text-xs border border-[#B6D6D0] rounded-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918] text-[#1A1918] bg-white"
+                      placeholder="Frequency and timing"
+                      className="ss-input"
                     />
                   </div>
                   <div className="col-span-3">
-                    <label className="text-[10px] text-[#69655E] font-medium font-mono">Duration (Days)</label>
+                    <label className="text-xs text-[#475569] font-medium block mb-1">Duration (Days)</label>
                     <input
                       type="number"
                       min={1}
@@ -422,12 +423,12 @@ export const CreatePrescriptionModal: React.FC<CreatePrescriptionModalProps> = (
                       onChange={(e) =>
                         handleMedicationChange(idx, "durationDays", Number(e.target.value))
                       }
-                      className="w-full px-2.5 py-1.5 text-xs border border-[#B6D6D0] rounded-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918] text-[#1A1918] bg-white"
+                      className="ss-input"
                     />
                   </div>
                   <div className="col-span-4">
-                    <label className="text-[10px] text-[#1A1918] font-semibold font-mono">
-                      Permitted Quantity (Units) *
+                    <label className="text-xs text-[#1E293B] font-medium block mb-1">
+                      Permitted Quantity (Units) <span className="text-red-600">*</span>
                     </label>
                     <input
                       type="number"
@@ -437,19 +438,19 @@ export const CreatePrescriptionModal: React.FC<CreatePrescriptionModalProps> = (
                       onChange={(e) =>
                         handleMedicationChange(idx, "quantity", Number(e.target.value))
                       }
-                      className="w-full px-2.5 py-1.5 text-xs border border-[#B6D6D0] rounded-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918] font-bold bg-[#F0F7F6] text-[#1A1918] font-mono"
+                      className="ss-input font-semibold font-mono"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-[10px] text-[#69655E] font-medium font-mono">Patient Instructions</label>
+                  <label className="text-xs text-[#475569] font-medium block mb-1">Patient Instructions</label>
                   <input
                     type="text"
                     value={med.instructions}
                     onChange={(e) => handleMedicationChange(idx, "instructions", e.target.value)}
-                    placeholder="e.g. Take with water. Avoid grapefruit juice."
-                    className="w-full px-2.5 py-1.5 text-xs border border-[#B6D6D0] rounded-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918] text-[#1A1918] bg-white"
+                    placeholder="Administration instructions"
+                    className="ss-input"
                   />
                 </div>
               </div>

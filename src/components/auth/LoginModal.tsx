@@ -470,11 +470,11 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const handlePasswordLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!passwordIdentifier.trim()) {
-      setErrorMessage("Please enter your Patient ID or registered email.");
+      setErrorMessage("Patient ID or registered email is required.");
       return;
     }
     if (!loginPasswordValue) {
-      setErrorMessage("Please enter your password.");
+      setErrorMessage("Password is required.");
       return;
     }
 
@@ -492,7 +492,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     } catch (err: any) {
       if (err.code === "EMAIL_VERIFICATION_REQUIRED") {
         setEmailToVerify(passwordIdentifier.trim());
-        setErrorMessage("Your email address is not verified yet. Please enter the verification code sent to your email.");
+        setErrorMessage("Your email address is not verified. Enter the verification code sent to your email.");
         setModalMode("EMAIL_VERIFICATION");
       } else {
         setErrorMessage(
@@ -508,11 +508,11 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const handlePatientSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!signupName.trim() || signupName.trim().length < 2) {
-      setErrorMessage("Please enter your full name (minimum 2 characters).");
+      setErrorMessage("Full name must be at least 2 characters.");
       return;
     }
     if (!signupEmail.trim() || !signupEmail.includes("@")) {
-      setErrorMessage("Please enter a valid email address.");
+      setErrorMessage("Enter a valid email address.");
       return;
     }
     if (!signupPassword || signupPassword.length < 8) {
@@ -644,7 +644,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const handleVerifyEmail = async (e: React.FormEvent) => {
     e.preventDefault();
     if (emailOtp.length !== 6) {
-      setErrorMessage("Please enter the 6-digit verification code.");
+      setErrorMessage("Enter the 6-digit verification code.");
       return;
     }
 
@@ -700,7 +700,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const handleForgotPasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!forgotIdentifier.trim()) {
-      setErrorMessage("Please enter your Patient ID or registered email.");
+      setErrorMessage("Patient ID or registered email is required.");
       return;
     }
 
@@ -726,7 +726,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const handleResetPasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (forgotOtp.length !== 6) {
-      setErrorMessage("Please enter the 6-digit verification code.");
+      setErrorMessage("Enter the 6-digit verification code.");
       return;
     }
     if (newPassword.length < 8 || !/^(?=.*[A-Za-z])(?=.*\d).*$/.test(newPassword)) {
@@ -804,14 +804,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     if (registeredPendingApproval) return "Your registration is under administrative verification.";
     if (modalMode === "SIGN_UP") {
       if (roleSelectionStep) return "Select your portal role to continue with registration.";
-      if (signupRole === "patient") return "Sign up using Google or register with email to receive a permanent Patient ID.";
-      if (signupRole === "doctor") return "Enter your medical registration details for hospital credentialing.";
-      if (signupRole === "laboratory") return "Enter diagnostic facility details for laboratory onboarding.";
-      if (signupRole === "pharmacy") return "Enter pharmacy license and dispensation facility credentials.";
+      if (signupRole === "patient") return "Sign up with Google or register with email to receive a permanent Patient ID.";
+      if (signupRole === "doctor") return "Provide medical registration details for hospital credentialing.";
+      if (signupRole === "laboratory") return "Provide diagnostic facility details for laboratory onboarding.";
+      if (signupRole === "pharmacy") return "Provide pharmacy license and facility credentials.";
     }
-    if (modalMode === "EMAIL_VERIFICATION") return `Enter the 6-digit verification code sent to ${maskedEmailAddress || emailToVerify}.`;
-    if (modalMode === "FORGOT_PASSWORD") return "Enter your Patient ID or registered email to receive a password reset code.";
-    if (modalMode === "RESET_PASSWORD") return `Enter the verification code sent to ${forgotMaskedEmail} and your new password.`;
+    if (modalMode === "EMAIL_VERIFICATION") return `Enter the 6-digit code sent to ${maskedEmailAddress || emailToVerify}.`;
+    if (modalMode === "FORGOT_PASSWORD") return "Provide your Patient ID or email to receive a password reset code.";
+    if (modalMode === "RESET_PASSWORD") return `Enter the code sent to ${forgotMaskedEmail} and choose a new password.`;
     if (modalMode === "DEMO_OTP") return `Enter the 6-digit code for ${demoChallenge?.maskedDestination || demoChallenge?.maskedIdentifier}.`;
     return undefined;
   };
@@ -963,14 +963,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     required
                     value={passwordIdentifier}
                     onChange={(e) => setPasswordIdentifier(e.target.value)}
-                    placeholder="Enter Patient ID or registered email"
-                    className="w-full pl-9 pr-3 py-2 text-xs text-[#1A1918] border border-[#B6D6D0] rounded-none focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918] bg-[#F0F7F6] font-mono"
+                    placeholder="Patient ID or email address"
+                    className="w-full pl-9 pr-3 h-9 text-xs text-[#0F172A] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white font-mono"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#1E293B] mb-1">
                   Password
                 </label>
                 <div className="relative">
@@ -982,8 +982,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     required
                     value={loginPasswordValue}
                     onChange={(e) => setLoginPasswordValue(e.target.value)}
-                    placeholder="Enter password"
-                    className="w-full pl-9 pr-10 py-2 text-xs text-[#1A1918] border border-[#B6D6D0] rounded-none focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918] bg-[#F0F7F6]"
+                    placeholder="Password"
+                    className="w-full pl-9 pr-10 h-9 text-xs text-[#0F172A] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white"
                   />
                   <button
                     type="button"
@@ -1256,8 +1256,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           autoComplete="name"
                           value={signupName}
                           onChange={(e) => setSignupName(e.target.value)}
-                          placeholder="Enter your name"
-                          className="w-full px-3 py-2 text-xs text-[#191817] border border-[#D0E5E1] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] bg-white transition-colors"
+                          placeholder="Full name"
+                          className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white transition-colors"
                         />
                       </div>
 
@@ -1271,8 +1271,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           autoComplete="email"
                           value={signupEmail}
                           onChange={(e) => setSignupEmail(e.target.value)}
-                          placeholder="Enter your email"
-                          className="w-full px-3 py-2 text-xs text-[#191817] border border-[#D0E5E1] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] bg-white transition-colors"
+                          placeholder="Email address"
+                          className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white transition-colors"
                         />
                       </div>
 
@@ -1289,8 +1289,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                               autoComplete="new-password"
                               value={signupPassword}
                               onChange={(e) => setSignupPassword(e.target.value)}
-                              placeholder="Enter your password"
-                              className="w-full px-3 py-2 text-xs text-[#191817] border border-[#D0E5E1] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] bg-white pr-8 transition-colors"
+                              placeholder="Password"
+                              className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white pr-8 transition-colors"
                             />
                             <button
                               type="button"
@@ -1313,8 +1313,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                             autoComplete="new-password"
                             value={signupConfirmPassword}
                             onChange={(e) => setSignupConfirmPassword(e.target.value)}
-                            placeholder="Confirm your password"
-                            className="w-full px-3 py-2 text-xs text-[#191817] border border-[#D0E5E1] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] bg-white transition-colors"
+                            placeholder="Confirm password"
+                            className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white transition-colors"
                           />
                         </div>
                       </div>
@@ -1329,8 +1329,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                             autoComplete="tel"
                             value={signupPhone}
                             onChange={(e) => setSignupPhone(e.target.value)}
-                            placeholder="Enter your mobile number"
-                            className="w-full px-3 py-2 text-xs text-[#191817] border border-[#D0E5E1] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] bg-white font-mono transition-colors"
+                            placeholder="Phone number"
+                            className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white font-mono transition-colors"
                           />
                         </div>
 
@@ -1411,7 +1411,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
                         <label className="block text-xs font-medium text-[#191817] mb-1">
-                          Full Name (with Title) <span className="text-red-500">*</span>
+                          Full Name <span className="text-red-500">*</span>
                         </label>
                         <input
                           type="text"
@@ -1419,8 +1419,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           autoComplete="name"
                           value={signupName}
                           onChange={(e) => setSignupName(e.target.value)}
-                          placeholder="Enter your name"
-                          className="w-full px-3 py-2 text-xs text-[#191817] border border-[#D0E5E1] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] bg-white transition-colors"
+                          placeholder="Full name"
+                          className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white transition-colors"
                         />
                       </div>
 
@@ -1434,8 +1434,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           autoComplete="email"
                           value={signupEmail}
                           onChange={(e) => setSignupEmail(e.target.value)}
-                          placeholder="Enter your email"
-                          className="w-full px-3 py-2 text-xs text-[#191817] border border-[#D0E5E1] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] bg-white transition-colors"
+                          placeholder="Email address"
+                          className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white transition-colors"
                         />
                       </div>
                     </div>
@@ -1450,8 +1450,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           required
                           value={docQualification}
                           onChange={(e) => setDocQualification(e.target.value)}
-                          placeholder="Enter your qualification"
-                          className="w-full px-3 py-2 text-xs text-[#191817] border border-[#D0E5E1] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] bg-white transition-colors"
+                          placeholder="Medical qualification"
+                          className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white transition-colors"
                         />
                       </div>
 
@@ -1464,8 +1464,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           required
                           value={docSpecialization}
                           onChange={(e) => setDocSpecialization(e.target.value)}
-                          placeholder="Enter your specialization"
-                          className="w-full px-3 py-2 text-xs text-[#191817] border border-[#D0E5E1] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] bg-white transition-colors"
+                          placeholder="Specialization"
+                          className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white transition-colors"
                         />
                       </div>
                     </div>
@@ -1480,8 +1480,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           required
                           value={docRegNumber}
                           onChange={(e) => setDocRegNumber(e.target.value)}
-                          placeholder="Enter your registration or license number"
-                          className="w-full px-3 py-2 text-xs text-[#191817] border border-[#D0E5E1] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] bg-white font-mono transition-colors"
+                          placeholder="Registration or license number"
+                          className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white font-mono transition-colors"
                         />
                       </div>
 
@@ -1495,8 +1495,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           autoComplete="tel"
                           value={signupPhone}
                           onChange={(e) => setSignupPhone(e.target.value)}
-                          placeholder="Enter your mobile number"
-                          className="w-full px-3 py-2 text-xs text-[#191817] border border-[#D0E5E1] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] bg-white font-mono transition-colors"
+                          placeholder="Phone number"
+                          className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white font-mono transition-colors"
                         />
                       </div>
                     </div>
@@ -1510,8 +1510,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                         required
                         value={docHospital}
                         onChange={(e) => setDocHospital(e.target.value)}
-                        placeholder="Enter your hospital or clinic name"
-                        className="w-full px-3 py-2 text-xs text-[#191817] border border-[#D0E5E1] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] bg-white transition-colors"
+                        placeholder="Hospital or clinic name"
+                        className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white transition-colors"
                       />
                     </div>
 
@@ -1528,8 +1528,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                             autoComplete="new-password"
                             value={signupPassword}
                             onChange={(e) => setSignupPassword(e.target.value)}
-                            placeholder="Enter your password"
-                            className="w-full px-3 py-2 text-xs text-[#191817] border border-[#D0E5E1] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] bg-white pr-8 transition-colors"
+                            placeholder="Password"
+                            className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white pr-8 transition-colors"
                           />
                           <button
                             type="button"
@@ -1552,8 +1552,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           autoComplete="new-password"
                           value={signupConfirmPassword}
                           onChange={(e) => setSignupConfirmPassword(e.target.value)}
-                          placeholder="Confirm your password"
-                          className="w-full px-3 py-2 text-xs text-[#191817] border border-[#D0E5E1] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] bg-white transition-colors"
+                          placeholder="Confirm password"
+                          className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white transition-colors"
                         />
                       </div>
                     </div>
@@ -1606,8 +1606,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                         required
                         value={labOrgName}
                         onChange={(e) => setLabOrgName(e.target.value)}
-                        placeholder="Enter your laboratory name"
-                        className="w-full px-3 py-2 text-xs text-[#191817] border border-[#D0E5E1] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] bg-white transition-colors"
+                        placeholder="Laboratory name"
+                        className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white transition-colors"
                       />
                     </div>
 
@@ -1622,8 +1622,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           autoComplete="name"
                           value={labRepName}
                           onChange={(e) => setLabRepName(e.target.value)}
-                          placeholder="Enter your name"
-                          className="w-full px-3 py-2 text-xs text-[#191817] border border-[#D0E5E1] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] bg-white transition-colors"
+                          placeholder="Full name"
+                          className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white transition-colors"
                         />
                       </div>
 
@@ -1637,8 +1637,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           autoComplete="email"
                           value={signupEmail}
                           onChange={(e) => setSignupEmail(e.target.value)}
-                          placeholder="Enter your email"
-                          className="w-full px-3 py-2 text-xs text-[#191817] border border-[#D0E5E1] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] bg-white transition-colors"
+                          placeholder="Email address"
+                          className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white transition-colors"
                         />
                       </div>
                     </div>
@@ -1653,8 +1653,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           required
                           value={labRegNumber}
                           onChange={(e) => setLabRegNumber(e.target.value)}
-                          placeholder="Enter your registration or license number"
-                          className="w-full px-3 py-2 text-xs text-[#191817] border border-[#D0E5E1] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] bg-white font-mono transition-colors"
+                          placeholder="Registration or license number"
+                          className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white font-mono transition-colors"
                         />
                       </div>
 
@@ -1668,8 +1668,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           autoComplete="tel"
                           value={signupPhone}
                           onChange={(e) => setSignupPhone(e.target.value)}
-                          placeholder="Enter your contact number"
-                          className="w-full px-3 py-2 text-xs text-[#191817] border border-[#D0E5E1] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] bg-white font-mono transition-colors"
+                          placeholder="Phone number"
+                          className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white font-mono transition-colors"
                         />
                       </div>
                     </div>
@@ -1687,8 +1687,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                             autoComplete="new-password"
                             value={signupPassword}
                             onChange={(e) => setSignupPassword(e.target.value)}
-                            placeholder="Enter your password"
-                            className="w-full px-3 py-2 text-xs text-[#191817] border border-[#D0E5E1] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] bg-white pr-8 transition-colors"
+                            placeholder="Password"
+                            className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white pr-8 transition-colors"
                           />
                           <button
                             type="button"
@@ -1711,8 +1711,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           autoComplete="new-password"
                           value={signupConfirmPassword}
                           onChange={(e) => setSignupConfirmPassword(e.target.value)}
-                          placeholder="Confirm your password"
-                          className="w-full px-3 py-2 text-xs text-[#191817] border border-[#D0E5E1] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] bg-white transition-colors"
+                          placeholder="Confirm password"
+                          className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white transition-colors"
                         />
                       </div>
                     </div>
@@ -1765,8 +1765,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                         required
                         value={pharmOrgName}
                         onChange={(e) => setPharmOrgName(e.target.value)}
-                        placeholder="Enter your pharmacy name"
-                        className="w-full px-3 py-2 text-xs text-[#191817] border border-[#D0E5E1] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] bg-white transition-colors"
+                        placeholder="Pharmacy name"
+                        className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white transition-colors"
                       />
                     </div>
 
@@ -1781,8 +1781,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           autoComplete="name"
                           value={pharmRepName}
                           onChange={(e) => setPharmRepName(e.target.value)}
-                          placeholder="Enter your name"
-                          className="w-full px-3 py-2 text-xs text-[#191817] border border-[#D0E5E1] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] bg-white transition-colors"
+                          placeholder="Full name"
+                          className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white transition-colors"
                         />
                       </div>
 
@@ -1796,8 +1796,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           autoComplete="email"
                           value={signupEmail}
                           onChange={(e) => setSignupEmail(e.target.value)}
-                          placeholder="Enter your email"
-                          className="w-full px-3 py-2 text-xs text-[#191817] border border-[#D0E5E1] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] bg-white transition-colors"
+                          placeholder="Email address"
+                          className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white transition-colors"
                         />
                       </div>
                     </div>
@@ -1812,8 +1812,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           required
                           value={pharmRegNumber}
                           onChange={(e) => setPharmRegNumber(e.target.value)}
-                          placeholder="Enter your drug license number"
-                          className="w-full px-3 py-2 text-xs text-[#191817] border border-[#D0E5E1] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] bg-white font-mono transition-colors"
+                          placeholder="Drug license number"
+                          className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white font-mono transition-colors"
                         />
                       </div>
 
@@ -1827,8 +1827,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           autoComplete="tel"
                           value={signupPhone}
                           onChange={(e) => setSignupPhone(e.target.value)}
-                          placeholder="Enter your contact number"
-                          className="w-full px-3 py-2 text-xs text-[#191817] border border-[#D0E5E1] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] bg-white font-mono transition-colors"
+                          placeholder="Phone number"
+                          className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white font-mono transition-colors"
                         />
                       </div>
                     </div>
@@ -1846,8 +1846,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                             autoComplete="new-password"
                             value={signupPassword}
                             onChange={(e) => setSignupPassword(e.target.value)}
-                            placeholder="Enter your password"
-                            className="w-full px-3 py-2 text-xs text-[#191817] border border-[#D0E5E1] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] bg-white pr-8 transition-colors"
+                            placeholder="Password"
+                            className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white pr-8 transition-colors"
                           />
                           <button
                             type="button"
@@ -1870,8 +1870,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           autoComplete="new-password"
                           value={signupConfirmPassword}
                           onChange={(e) => setSignupConfirmPassword(e.target.value)}
-                          placeholder="Confirm your password"
-                          className="w-full px-3 py-2 text-xs text-[#191817] border border-[#D0E5E1] rounded-none focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] bg-white transition-colors"
+                          placeholder="Confirm password"
+                          className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white transition-colors"
                         />
                       </div>
                     </div>
@@ -1956,7 +1956,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
               <div className="text-[11px] text-[#5C574F] flex items-start gap-1.5 pt-1">
                 <ShieldCheck className="w-4 h-4 shrink-0 text-[#0F766E] mt-0.5" />
-                <span>An administrator will review your medical credentials. Once approved, your role dashboard will unlock automatically.</span>
+                <span>An administrator will review your medical credentials. Once approved, your role portal will be activated automatically.</span>
               </div>
             </div>
 
@@ -1986,23 +1986,23 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               <div>
                 <span className="font-semibold block mb-0.5">Verification Code Sent</span>
                 <span>
-                  Please enter the 6-digit security code sent to <strong>{maskedEmailAddress || emailToVerify}</strong> to activate your patient account.
+                  Enter the 6-digit verification code sent to <strong>{maskedEmailAddress || emailToVerify}</strong> to activate your patient account.
                 </span>
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5 text-center">
-                Enter 6-Digit Email Code
+              <label className="block text-xs font-medium text-slate-700 mb-1.5 text-center">
+                6-Digit Verification Code
               </label>
               <input
                 type="text"
                 maxLength={6}
                 autoFocus
-                placeholder="• • • • • •"
+                placeholder="6-digit code"
                 value={emailOtp}
                 onChange={(e) => setEmailOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                className="w-full text-center text-2xl tracking-[0.4em] font-mono font-bold py-3 border border-[#B6D6D0] rounded-none focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918] bg-white text-slate-900"
+                className="w-full text-center text-2xl tracking-[0.4em] font-mono font-bold py-3 border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white text-slate-900"
               />
             </div>
 
@@ -2072,12 +2072,12 @@ export const LoginModal: React.FC<LoginModalProps> = ({
             <div className="p-3 bg-slate-50 border border-slate-200 rounded-none text-xs text-slate-700 flex items-start gap-2.5">
               <HelpCircle className="w-4 h-4 text-[#0F766E] shrink-0 mt-0.5" />
               <span>
-                Enter your unique <strong>Patient ID (SS-PAT-XXXXXX)</strong> or registered email address. We will dispatch a 6-digit verification code to reset your password.
+                Provide your Patient ID or registered email address to receive a 6-digit password reset code.
               </span>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1">
                 Patient ID or Registered Email
               </label>
               <div className="relative">
@@ -2090,8 +2090,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   autoFocus
                   value={forgotIdentifier}
                   onChange={(e) => setForgotIdentifier(e.target.value)}
-                  placeholder="Enter Patient ID or registered email"
-                  className="w-full pl-9 pr-3 py-2 text-xs text-slate-900 border border-[#B6D6D0] rounded-none focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918] bg-white font-mono"
+                  placeholder="Patient ID or email address"
+                  className="w-full pl-9 pr-3 h-9 text-xs text-slate-900 border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white font-mono"
                 />
               </div>
             </div>
@@ -2176,8 +2176,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     minLength={8}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Min 8 chars"
-                    className="w-full px-3 py-2 text-xs text-slate-900 border border-[#B6D6D0] rounded-none focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918] bg-white pr-8"
+                    placeholder="New password"
+                    className="w-full px-3 h-9 text-xs text-slate-900 border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white pr-8"
                   />
                   <button
                     type="button"
@@ -2190,7 +2190,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Confirm New Password
                 </label>
                 <input
@@ -2198,8 +2198,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   required
                   value={confirmNewPassword}
                   onChange={(e) => setConfirmNewPassword(e.target.value)}
-                  placeholder="Re-enter password"
-                  className="w-full px-3 py-2 text-xs text-slate-900 border border-[#B6D6D0] rounded-none focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918] bg-white"
+                  placeholder="Confirm new password"
+                  className="w-full px-3 h-9 text-xs text-slate-900 border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white"
                 />
               </div>
             </div>

@@ -224,45 +224,45 @@ export const DirectLabUploadModal: React.FC<DirectLabUploadModalProps> = ({
         )}
 
         {/* Patient ID and Test Information */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 bg-[#F0F7F6] border border-[#D0E5E1]">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 bg-[#F8FBFA] border border-[#D0E5E1] rounded-[2px]">
           <div>
-            <label className="block text-[#1A1918] font-semibold mb-1">
-              Patient ID <span className="text-red-500">*</span>
+            <label className="ss-label">
+              Patient ID <span className="text-red-600">*</span>
             </label>
             <input
               type="text"
               required
               value={patientId}
               onChange={(e) => setPatientId(e.target.value)}
-              placeholder="Enter Patient ID"
-              className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-white font-mono font-bold text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+              placeholder="Patient ID"
+              className="ss-input font-mono font-semibold"
             />
           </div>
 
           <div>
-            <label className="block text-[#1A1918] font-semibold mb-1">
-              Test Name <span className="text-red-500">*</span>
+            <label className="ss-label">
+              Test Name <span className="text-red-600">*</span>
             </label>
             <input
               type="text"
               required
               value={testName}
               onChange={(e) => setTestName(e.target.value)}
-              placeholder="Enter Test Name"
-              className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-white font-bold text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+              placeholder="Test name"
+              className="ss-input font-medium"
             />
           </div>
 
           <div>
-            <label className="block text-[#1A1918] font-semibold mb-1">
-              Test Category
+            <label className="ss-label">
+              Test Category <span className="text-[#64748B] font-normal">(Optional)</span>
             </label>
             <input
               type="text"
               value={testCategory}
               onChange={(e) => setTestCategory(e.target.value)}
-              placeholder="Enter Test Category"
-              className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-white text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+              placeholder="Test category"
+              className="ss-input"
             />
           </div>
         </div>
@@ -270,56 +270,56 @@ export const DirectLabUploadModal: React.FC<DirectLabUploadModalProps> = ({
         {/* Date, Technician, Lab Name */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="block text-[#1A1918] font-semibold mb-1">
-              Test Date <span className="text-red-500">*</span>
+            <label className="ss-label">
+              Test Date <span className="text-red-600">*</span>
             </label>
             <input
               type="date"
               required
               value={testDate}
               onChange={(e) => setTestDate(e.target.value)}
-              className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-white text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+              className="ss-input"
             />
           </div>
 
           <div>
-            <label className="block text-[#1A1918] font-semibold mb-1">
-              Laboratory Name
+            <label className="ss-label">
+              Laboratory Name <span className="text-[#64748B] font-normal">(Optional)</span>
             </label>
             <input
               type="text"
               value={laboratoryName}
               onChange={(e) => setLaboratoryName(e.target.value)}
-              placeholder="e.g. Metropolis Diagnostics Hub"
-              className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-white text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+              placeholder="Laboratory name"
+              className="ss-input"
             />
           </div>
 
           <div>
-            <label className="block text-[#1A1918] font-semibold mb-1">
-              Technician Name / Credentials
+            <label className="ss-label">
+              Technician Name <span className="text-[#64748B] font-normal">(Optional)</span>
             </label>
             <input
               type="text"
               value={technicianName}
               onChange={(e) => setTechnicianName(e.target.value)}
-              placeholder="e.g. Senior Biochemist"
-              className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-white text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+              placeholder="Technician name"
+              className="ss-input"
             />
           </div>
         </div>
 
         {/* Structured Results Table */}
-        <div className="border border-[#D0E5E1] p-3 bg-white space-y-2.5">
-          <div className="flex items-center justify-between pb-1.5 border-b border-[#D0E5E1]">
-            <div className="flex items-center gap-1.5 font-bold text-[#1A1918]">
+        <div className="border border-[#D0E5E1] rounded-[2px] p-3.5 bg-white space-y-2.5">
+          <div className="flex items-center justify-between pb-2 border-b border-[#D0E5E1]">
+            <div className="flex items-center gap-1.5 font-medium text-[#0F172A] text-xs">
               <FlaskConical className="w-3.5 h-3.5 text-[#0F766E]" />
-              <span>Diagnostic Observation Measurements (Values &amp; Flags)</span>
+              <span>Observation Measurements</span>
             </div>
             <button
               type="button"
               onClick={handleAddResult}
-              className="flex items-center gap-1 px-2.5 py-1 bg-[#1A1918] text-white rounded-none font-mono text-[11px] hover:bg-[#2A2928] cursor-pointer"
+              className="flex items-center gap-1 px-2.5 py-1 bg-[#0F766E] text-white rounded-[2px] text-xs font-medium hover:bg-[#0D655E] cursor-pointer"
             >
               <Plus className="w-3 h-3" />
               <span>Add Parameter</span>
@@ -330,7 +330,7 @@ export const DirectLabUploadModal: React.FC<DirectLabUploadModalProps> = ({
             {results.map((row, index) => (
               <div
                 key={index}
-                className="grid grid-cols-1 sm:grid-cols-12 gap-2 p-2 bg-[#F0F7F6] border border-[#D0E5E1] items-center"
+                className="grid grid-cols-1 sm:grid-cols-12 gap-2 p-2.5 bg-[#F8FBFA] border border-[#D0E5E1] rounded-[2px] items-center"
               >
                 <div className="sm:col-span-3">
                   <input
@@ -338,7 +338,7 @@ export const DirectLabUploadModal: React.FC<DirectLabUploadModalProps> = ({
                     placeholder="Parameter"
                     value={row.name}
                     onChange={(e) => handleResultChange(index, "name", e.target.value)}
-                    className="w-full px-2 py-1 text-xs border border-[#B6D6D0] bg-white font-semibold text-[#1A1918]"
+                    className="ss-input font-medium"
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -347,32 +347,32 @@ export const DirectLabUploadModal: React.FC<DirectLabUploadModalProps> = ({
                     placeholder="Result"
                     value={row.value}
                     onChange={(e) => handleResultChange(index, "value", e.target.value)}
-                    className="w-full px-2 py-1 text-xs border border-[#B6D6D0] bg-white font-mono font-bold text-[#1A1918]"
+                    className="ss-input font-mono font-medium"
                   />
                 </div>
                 <div className="sm:col-span-2">
                   <input
                     type="text"
-                    placeholder="Unit (mg/dL)"
+                    placeholder="Unit"
                     value={row.unit}
                     onChange={(e) => handleResultChange(index, "unit", e.target.value)}
-                    className="w-full px-2 py-1 text-xs border border-[#B6D6D0] bg-white text-[#1A1918] font-mono"
+                    className="ss-input"
                   />
                 </div>
                 <div className="sm:col-span-3">
                   <input
                     type="text"
-                    placeholder="Range(125-200 mg/dL)"
+                    placeholder="Reference range"
                     value={row.referenceRange}
                     onChange={(e) => handleResultChange(index, "referenceRange", e.target.value)}
-                    className="w-full px-2 py-1 text-xs border border-[#B6D6D0] bg-white text-[#1A1918]"
+                    className="ss-input"
                   />
                 </div>
                 <div className="sm:col-span-1">
                   <select
                     value={row.interpretation}
                     onChange={(e) => handleResultChange(index, "interpretation", e.target.value)}
-                    className="w-full px-1 py-1 text-[11px] border border-[#B6D6D0] bg-white text-[#1A1918] font-mono font-semibold"
+                    className="ss-select px-1.5 text-[11px] font-medium"
                   >
                     <option value="Normal">Normal</option>
                     <option value="Borderline High">Borderline</option>
@@ -386,7 +386,7 @@ export const DirectLabUploadModal: React.FC<DirectLabUploadModalProps> = ({
                     type="button"
                     onClick={() => handleRemoveResult(index)}
                     className="text-red-500 hover:text-red-700 p-1 cursor-pointer"
-                    title="Remove Parameter"
+                    aria-label="Remove parameter"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -399,31 +399,31 @@ export const DirectLabUploadModal: React.FC<DirectLabUploadModalProps> = ({
         {/* Report Notes & Attachment */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-[#1A1918] font-semibold mb-1">
-              Clinical Report Notes
+            <label className="ss-label">
+              Clinical Report Notes <span className="text-[#64748B] font-normal">(Optional)</span>
             </label>
             <input
               type="text"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Clinical impression, method, analyzers used..."
-              className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-white text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+              placeholder="Clinical notes and method"
+              className="ss-input"
             />
           </div>
 
           <div>
-            <label className="block text-[#1A1918] font-semibold mb-1">
-              Official PDF Report Document
+            <label className="ss-label">
+              Report Document <span className="text-[#64748B] font-normal">(Optional)</span>
             </label>
             <div className="flex items-center gap-2">
               <input
                 type="text"
                 value={attachmentTitle}
                 onChange={(e) => setAttachmentTitle(e.target.value)}
-                placeholder="Attach file or enter filename (e.g. CBC_Report.pdf)"
-                className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-white text-[#1A1918] font-mono text-xs focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+                placeholder="Attachment filename"
+                className="ss-input font-mono flex-1"
               />
-              <label className="shrink-0 flex items-center gap-1 text-[11px] bg-[#1A1918] text-white px-2.5 py-2 border border-[#1A1918] font-mono cursor-pointer hover:bg-[#2A2928] transition-colors">
+              <label className="shrink-0 h-9 flex items-center gap-1 text-xs bg-[#0F766E] text-white px-3 rounded-[2px] font-medium cursor-pointer hover:bg-[#0D655E] transition-colors">
                 <Upload className="w-3.5 h-3.5" />
                 <span>Browse</span>
                 <input

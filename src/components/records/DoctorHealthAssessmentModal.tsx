@@ -123,85 +123,85 @@ export const DoctorHealthAssessmentModal: React.FC<DoctorHealthAssessmentModalPr
           </div>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-[#F0F7F6] border border-[#D0E5E1]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 bg-[#F8FBFA] border border-[#D0E5E1] rounded-[2px]">
           <div>
-            <label className="block text-[#1A1918] font-semibold mb-1 font-mono uppercase tracking-wider text-[11px]">
-              Patient ID <span className="text-red-700">*</span>
+            <label className="ss-label">
+              Patient ID <span className="text-red-600">*</span>
             </label>
             <input
               type="text"
               required
               value={patientId}
               onChange={(e) => setPatientId(e.target.value)}
-              placeholder="e.g. SS-PAT-000001"
-              className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-white font-mono font-bold text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+              placeholder="Patient ID"
+              className="ss-input font-mono font-semibold"
             />
           </div>
 
           <div>
-            <label className="block text-[#1A1918] font-semibold mb-1 font-mono uppercase tracking-wider text-[11px]">
-              Next Review Date
+            <label className="ss-label">
+              Next Review Date <span className="text-[#64748B] font-normal">(Optional)</span>
             </label>
             <input
               type="date"
               value={nextReviewDate}
               onChange={(e) => setNextReviewDate(e.target.value)}
-              className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-white text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+              className="ss-input"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-[#1A1918] font-semibold mb-1 font-mono uppercase tracking-wider text-[11px]">
-            Current Clinical Assessment <span className="text-red-700">*</span>
+          <label className="ss-label">
+            Current Clinical Assessment <span className="text-red-600">*</span>
           </label>
           <textarea
             required
             rows={2}
             value={assessment}
             onChange={(e) => setAssessment(e.target.value)}
-            placeholder="Evaluative summary of current health status..."
-            className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-[#F0F7F6] text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+            placeholder="Current health assessment"
+            className="ss-textarea"
           />
         </div>
 
         <div>
-          <label className="block text-[#1A1918] font-semibold mb-1 font-mono uppercase tracking-wider text-[11px]">
-            Relevant Clinical Observations
+          <label className="ss-label">
+            Clinical Observations <span className="text-[#64748B] font-normal">(Optional)</span>
           </label>
           <textarea
             rows={2}
             value={observations}
             onChange={(e) => setObservations(e.target.value)}
-            placeholder="Measurable findings, comparative vitals, observations..."
-            className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-[#F0F7F6] text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+            placeholder="Clinical findings and observations"
+            className="ss-textarea"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-[#1A1918] font-semibold mb-1 font-mono uppercase tracking-wider text-[11px]">
-              Treatment Progress
+            <label className="ss-label">
+              Treatment Progress <span className="text-[#64748B] font-normal">(Optional)</span>
             </label>
             <input
               type="text"
               value={treatmentProgress}
               onChange={(e) => setTreatmentProgress(e.target.value)}
-              placeholder="Adherence, response to medications..."
-              className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-[#F0F7F6] text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+              placeholder="Treatment response and adherence"
+              className="ss-input"
             />
           </div>
 
           <div>
-            <label className="block text-[#1A1918] font-semibold mb-1 font-mono uppercase tracking-wider text-[11px]">
-              Follow-Up Recommendations
+            <label className="ss-label">
+              Follow-Up Recommendations <span className="text-[#64748B] font-normal">(Optional)</span>
             </label>
             <input
               type="text"
               value={recommendations}
               onChange={(e) => setRecommendations(e.target.value)}
-              placeholder="Recommended actions or adjustments..."
-              className="w-full px-3 py-2 border border-[#B6D6D0] rounded-none bg-[#F0F7F6] text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918] focus:border-[#1A1918]"
+              placeholder="Follow-up recommendations"
+              className="ss-input"
             />
           </div>
         </div>

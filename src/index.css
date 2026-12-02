@@ -103,7 +103,7 @@
   font-weight: 700 !important;
 }
 
-/* Application Typography: All dashboard views, portals, modals use Ubuntu font with softened weights */
+/* Application Typography: Readable, balanced weights across dashboards, portals, and modals */
 .font-ubuntu,
 .app-main-scope,
 .app-main-scope * {
@@ -112,34 +112,31 @@
 
 .app-main-scope,
 .font-ubuntu {
-  font-weight: 300;
+  font-weight: 400;
   letter-spacing: -0.005em;
 }
 
 .app-main-scope .font-normal,
 .font-ubuntu .font-normal {
-  font-weight: 300 !important;
+  font-weight: 400;
 }
 
 .app-main-scope .font-medium,
 .font-ubuntu .font-medium {
-  font-weight: 400 !important;
+  font-weight: 500;
 }
 
 .app-main-scope .font-semibold,
-.font-ubuntu .font-semibold {
-  font-weight: 500 !important;
-}
-
 .app-main-scope .font-bold,
 .app-main-scope .font-extrabold,
 .app-main-scope strong,
 .app-main-scope b,
+.font-ubuntu .font-semibold,
 .font-ubuntu .font-bold,
 .font-ubuntu .font-extrabold,
 .font-ubuntu strong,
 .font-ubuntu b {
-  font-weight: 500 !important;
+  font-weight: 600;
 }
 
 .app-main-scope h1,
@@ -154,7 +151,7 @@
 .font-ubuntu h4,
 .font-ubuntu h5,
 .font-ubuntu h6 {
-  font-weight: 500 !important;
+  font-weight: 600;
 }
 
 .app-main-scope .font-mono,
@@ -164,11 +161,73 @@
   font-family: var(--font-mono) !important;
 }
 
-/* Ensure any non-landing elements explicitly referencing font-editorial fallback to Ubuntu with softened weight */
+/* Ensure non-landing elements referencing editorial classes inherit readable sans typography */
 .app-main-scope .font-editorial-serif,
 .app-main-scope .font-editorial-sans {
   font-family: var(--font-ubuntu) !important;
-  font-weight: 500 !important;
+}
+
+/* Reusable Healthcare Form Design System Tokens */
+.ss-label {
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  color: #1E293B;
+  margin-bottom: 0.375rem;
+}
+
+.ss-input,
+.ss-select {
+  width: 100%;
+  height: 2.25rem;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: #0F172A;
+  background-color: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 2px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.ss-textarea {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.375rem;
+  color: #0F172A;
+  background-color: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 2px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.ss-input::placeholder,
+.ss-textarea::placeholder {
+  color: #94A3B8;
+}
+
+.ss-input:focus,
+.ss-select:focus,
+.ss-textarea:focus {
+  outline: none;
+  border-color: #0F766E;
+  box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.15);
+}
+
+.ss-input:disabled,
+.ss-select:disabled,
+.ss-textarea:disabled {
+  background-color: #F1F5F9;
+  color: #64748B;
+  cursor: not-allowed;
+}
+
+.ss-error {
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: #DC2626;
 }
 
 .editorial-hero-mask {
@@ -188,54 +247,49 @@
   background-color: #F0F7F6;
 }
 
-/* Editorial Glassmorphic Surfaces with hairline ivory borders */
+/* Crisp Healthcare Surfaces */
 .glass-panel {
   background: #ffffff;
   border: 1px solid #D0E5E1;
-  border-radius: 0px;
-  box-shadow: var(--shadow-soft, 0 4px 20px rgba(26, 25, 24, 0.04));
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .glass-panel-interactive {
   background: #ffffff;
   border: 1px solid #D0E5E1;
-  border-radius: 0px;
-  box-shadow: var(--shadow-soft, 0 4px 20px rgba(26, 25, 24, 0.04));
-  transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .glass-panel-interactive:hover {
   background: #ffffff;
-  border-color: #1A1918;
-  box-shadow: 0 8px 24px rgba(26, 25, 24, 0.06);
-  transform: translateY(-1px);
+  border-color: #0F766E;
+  box-shadow: 0 2px 8px rgba(15, 118, 110, 0.08);
 }
 
 .glass-sidebar {
-  background: rgba(240, 247, 246, 0.95);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: #FFFFFF;
   border-right: 1px solid #D0E5E1;
 }
 
 .glass-header {
-  background: transparent;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(208, 229, 225, 0.4);
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid #D0E5E1;
 }
 
 .glass-input {
-  background: #F0F7F6;
-  border: 1px solid #B6D6D0;
-  border-radius: 0px;
-  transition: all 160ms ease;
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 2px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .glass-input:focus {
-  background: #ffffff;
-  border-color: #1A1918;
-  box-shadow: 0 0 0 2px rgba(26, 25, 24, 0.1);
+  background: #FFFFFF;
+  border-color: #0F766E;
+  box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.15);
 }
 
 /* Subtle, refined macOS-style scrollbar */

@@ -161,7 +161,7 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
 
           {isNotificationsOpen && (
-            <div className="absolute right-0 mt-2 w-72 sm:w-80 bg-white border border-[#D0E5E1] rounded-none shadow-xl py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+            <div className="absolute right-0 mt-2 w-72 sm:w-80 bg-white border border-[#D0E5E1] rounded-[2px] shadow-md py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
               <div className="px-3.5 py-2 border-b border-[#D0E5E1] flex items-center justify-between">
                 <span className="text-xs font-semibold text-[#1A1918]">Notifications</span>
                 <span className="text-[10px] font-mono font-medium text-[#0F766E] bg-[#F0F7F6] border border-[#D0E5E1] px-1.5 py-0.5 rounded-none">
@@ -232,7 +232,7 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
 
             {isProfileOpen && (
-              <div className="absolute right-0 mt-2 w-60 bg-white border border-[#D0E5E1] rounded-none shadow-xl py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+              <div className="absolute right-0 mt-2 w-60 bg-white border border-[#D0E5E1] rounded-[2px] shadow-md py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
                 <div className="px-3.5 py-2.5 border-b border-[#D0E5E1]">
                   <div className="flex items-center gap-1.5 mb-0.5">
                     <span className="text-xs font-semibold text-[#1A1918] truncate">
