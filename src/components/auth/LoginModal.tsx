@@ -276,14 +276,12 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       setUnregisteredGooglePrompt(false);
 
       try {
-        let effectiveMode = mode;
         let verifyData;
         try {
           verifyData = await authenticateWithGoogle({ credential, mode });
         } catch (loginErr: any) {
           // If backend rejects unregistered Google login, transparently register as patient
           if (loginErr?.code === "ACCOUNT_NOT_FOUND" && mode === "login") {
-            effectiveMode = "register";
             verifyData = await authenticateWithGoogle({ credential, mode: "register" });
           } else {
             throw loginErr;
@@ -291,20 +289,10 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         }
 
         loginSuccess(verifyData.user, verifyData.csrfToken);
-
-        if (effectiveMode === "register" || (verifyData as any).isNewUser || !verifyData.user.patientId) {
-          // If newly created, show patient ID card
-          setRegisteredPatient({
-            patientId: verifyData.user.patientId || "SS-PAT-000001",
-            name: verifyData.user.name,
-            email: verifyData.user.email || "",
-          });
-        } else {
-          resetModalState();
-          onClose();
-          if (onSuccessfulLogin) {
-            onSuccessfulLogin(verifyData.user.role);
-          }
+        resetModalState();
+        onClose();
+        if (onSuccessfulLogin) {
+          onSuccessfulLogin(verifyData.user.role);
         }
       } catch (err: any) {
         if (err.code === "ACCOUNT_NOT_FOUND" && mode === "login") {
@@ -659,13 +647,11 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       });
 
       loginSuccess(verifyData.user, verifyData.csrfToken);
-
-      // Show Permanent Patient ID card
-      setRegisteredPatient({
-        patientId: verifyData.user.patientId || "SS-PAT-000001",
-        name: verifyData.user.name,
-        email: verifyData.user.email || emailToVerify,
-      });
+      resetModalState();
+      onClose();
+      if (onSuccessfulLogin) {
+        onSuccessfulLogin(verifyData.user.role);
+      }
     } catch (err: any) {
       setErrorMessage(
         err instanceof ApiError ? err.message : "Invalid or expired verification code."

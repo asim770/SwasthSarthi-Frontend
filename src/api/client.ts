@@ -1020,10 +1020,23 @@ export async function requestDoctorConsent(data: {
   hiTypes: string[];
   expireDurationDays?: number;
   purpose?: string;
+  dateRangeFrom?: string;
+  dateRangeTo?: string;
 }): Promise<ConsentItem> {
+  const payload = {
+    patientId: data.patientId,
+    hiTypes: data.hiTypes,
+    expireDurationDays: data.expireDurationDays ?? 30,
+    purpose: data.purpose || "Clinical review, diagnosis, and treatment follow-up",
+    dateRangeFrom:
+      data.dateRangeFrom ||
+      new Date(Date.now() - 5 * 365 * 86400000).toISOString(),
+    dateRangeTo:
+      data.dateRangeTo || new Date(Date.now() + 365 * 86400000).toISOString(),
+  };
   return apiRequest<ConsentItem>("/consents", {
     method: "POST",
-    body: JSON.stringify(data),
+    body: JSON.stringify(payload),
   });
 }
 

@@ -119,7 +119,7 @@ export const GlassNavbar: React.FC<GlassNavbarProps> = ({
       } catch {
         // Ignore transient polling errors
       }
-    }, 60000);
+    }, 15000);
 
     window.addEventListener("swaasthsaarthi-notification-update", handleUpdate);
     return () => {
@@ -128,6 +128,24 @@ export const GlassNavbar: React.FC<GlassNavbarProps> = ({
       window.removeEventListener("swaasthsaarthi-notification-update", handleUpdate);
     };
   }, [isAuthenticated, user?.id]);
+
+  // Reload full notification list whenever bell dropdown is opened
+  useEffect(() => {
+    if (!isNotificationsOpen || !isAuthenticated || !user?.id) return;
+    const expectedUserId = user.id;
+    let active = true;
+    fetchNotifications({ limit: 10 })
+      .then((data) => {
+        if (!active || currentUserIdRef.current !== expectedUserId) return;
+        const items = data?.notifications || [];
+        setNotifications(items);
+        setUnreadCount(data?.unreadCount ?? items.filter((n) => !n.isRead).length);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isNotificationsOpen, isAuthenticated, user?.id]);
 
   // Close dropdowns on outside click or Escape key
   useEffect(() => {
@@ -241,7 +259,7 @@ export const GlassNavbar: React.FC<GlassNavbarProps> = ({
       );
     }
     if (role === "admin") {
-      const adminOrder: NavigationRoute[] = ["landing", "dashboard", "consents", "notifications"];
+      const adminOrder: NavigationRoute[] = ["landing", "dashboard", "notifications"];
       return adminOrder
         .map((id) => {
           const item = baseItems.find((b) => b.id === id);
@@ -287,6 +305,10 @@ export const GlassNavbar: React.FC<GlassNavbarProps> = ({
       window.dispatchEvent(new CustomEvent("swaasthsaarthi-notification-update"));
     }
     setIsNotificationsOpen(false);
+    if (notif.category === "CONSENT" && user?.role !== "admin") {
+      handleSelectRoute("consents");
+      return;
+    }
     handleSelectRoute("notifications");
   };
 

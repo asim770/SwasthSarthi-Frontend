@@ -22,16 +22,22 @@ import {
   Syringe,
   X,
   PackageCheck,
+  ShieldCheck,
+  Clock,
+  Lock,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import {
   fetchDoctorTreatedPatients,
   fetchTimelineRecords,
   searchPatientByPatientId,
+  fetchConsents,
+  requestDoctorConsent,
 } from "../../api/client";
 import type {
   TreatedPatientRecord,
   TimelineRecordItem,
+  ConsentItem,
 } from "../../types/api";
 import { DoctorConsultationModal } from "../records/DoctorConsultationModal";
 import { FhirResourceModal } from "../records/FhirResourceModal";
@@ -77,6 +83,12 @@ export const DoctorDashboardView: React.FC = () => {
   const [recordsLoading, setRecordsLoading] = useState<boolean>(false);
   const [recordsError, setRecordsError] = useState<string | null>(null);
 
+  // State: Doctor Consents & Request Feedback
+  const [consents, setConsents] = useState<ConsentItem[]>([]);
+  const [consentRequestLoading, setConsentRequestLoading] = useState<boolean>(false);
+  const [consentRequestSuccess, setConsentRequestSuccess] = useState<string | null>(null);
+  const [consentRequestError, setConsentRequestError] = useState<string | null>(null);
+
   // State: Dossier Tab Navigation
   const [activeDossierTab, setActiveDossierTab] = useState<
     "other_doctors" | "reports" | "prescriptions" | "all_records"
@@ -103,9 +115,19 @@ export const DoctorDashboardView: React.FC = () => {
     }
   }, []);
 
+  const loadConsentsList = useCallback(async () => {
+    try {
+      const items = await fetchConsents();
+      setConsents(items);
+    } catch {
+      // ignore transient consent fetch issues
+    }
+  }, []);
+
   useEffect(() => {
     loadTreatedPatients();
-  }, [loadTreatedPatients]);
+    loadConsentsList();
+  }, [loadTreatedPatients, loadConsentsList]);
 
   // Load active patient's longitudinal records whenever activePatient is set
   const loadActivePatientRecords = useCallback(async (patientIdToLoad: string) => {
@@ -138,6 +160,8 @@ export const DoctorDashboardView: React.FC = () => {
 
     setLookupLoading(true);
     setLookupError(null);
+    setConsentRequestSuccess(null);
+    setConsentRequestError(null);
     try {
       const patient = await searchPatientByPatientId(query);
       const resolvedPatient = {
@@ -153,6 +177,7 @@ export const DoctorDashboardView: React.FC = () => {
       };
       setActivePatient(resolvedPatient);
       setPatientLookupId("");
+      await loadConsentsList();
     } catch (err: unknown) {
       setLookupError(
         err instanceof Error
@@ -215,6 +240,60 @@ export const DoctorDashboardView: React.FC = () => {
   const handleOpenConsultation = (patientId?: string) => {
     setConsultationTargetPid(patientId || "");
     setIsConsultationModalOpen(true);
+  };
+
+  // Resolve consent status for activePatient
+  const { activePatientConsent, activePatientPendingConsent } = useMemo(() => {
+    if (!activePatient) {
+      return { activePatientConsent: null, activePatientPendingConsent: null };
+    }
+    const now = new Date();
+    const matches = (c: ConsentItem) => {
+      const pid = typeof c.patientId === "object" ? c.patientId?._id : c.patientId;
+      return pid === activePatient.id;
+    };
+    const approved =
+      consents.find(
+        (c) => matches(c) && ["APPROVED", "GRANTED"].includes(c.status) && new Date(c.expiresAt) > now
+      ) || null;
+    const pending =
+      consents.find(
+        (c) => matches(c) && ["PENDING", "REQUESTED"].includes(c.status) && new Date(c.expiresAt) > now
+      ) || null;
+    return { activePatientConsent: approved, activePatientPendingConsent: pending };
+  }, [consents, activePatient]);
+
+  const handleRequestConsentForActivePatient = async () => {
+    if (!activePatient) return;
+    setConsentRequestLoading(true);
+    setConsentRequestSuccess(null);
+    setConsentRequestError(null);
+    try {
+      const created = await requestDoctorConsent({
+        patientId: activePatient.id,
+        hiTypes: [
+          "DiagnosticReport",
+          "Observation",
+          "MedicationRequest",
+          "MedicationDispense",
+          "Encounter",
+          "Immunization",
+          "DocumentReference",
+        ],
+        expireDurationDays: 30,
+        purpose: "Clinical review, diagnosis, and treatment follow-up",
+      });
+      setConsentRequestSuccess(
+        `Consent request sent (${created.consentId}). Waiting for ${activePatient.name} to confirm access.`
+      );
+      await loadConsentsList();
+    } catch (err: unknown) {
+      setConsentRequestError(
+        err instanceof Error ? err.message : "Failed to dispatch consent request."
+      );
+    } finally {
+      setConsentRequestLoading(false);
+    }
   };
 
   // Callback when new consultation is created
@@ -611,6 +690,11 @@ export const DoctorDashboardView: React.FC = () => {
                     <Badge variant="success" size="sm">
                       ABDM Linked
                     </Badge>
+                    {activePatientConsent && (
+                      <Badge variant="teal" size="sm">
+                        Consent Active #{activePatientConsent.consentId}
+                      </Badge>
+                    )}
                   </div>
                   <div className="flex flex-wrap items-center gap-2 text-xs text-[#5C574F] mt-0.5">
                     {activePatient.abhaAddress && <span className="font-mono">ABHA: {activePatient.abhaAddress}</span>}
@@ -724,9 +808,77 @@ export const DoctorDashboardView: React.FC = () => {
               <p className="text-xs text-[#5C574F] mt-0.5">Fetching cross-hospital clinical records via ABDM network.</p>
             </div>
           ) : recordsError ? (
-            <div className="p-4 rounded-none bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2 font-mono">
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
-              <span>{recordsError}</span>
+            <div className="bg-white rounded-none border border-[#D0E5E1] p-5 space-y-4">
+              {consentRequestSuccess && (
+                <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2 rounded-none">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>{consentRequestSuccess}</span>
+                </div>
+              )}
+              {consentRequestError && (
+                <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2 rounded-none">
+                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                  <span>{consentRequestError}</span>
+                </div>
+              )}
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-start gap-3">
+                  <div className="w-9 h-9 bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0 rounded-none">
+                    <Lock className="w-4 h-4" />
+                  </div>
+                  <div className="space-y-1">
+                    <h4 className="text-sm font-editorial-serif font-bold text-[#191817]">
+                      {activePatientPendingConsent
+                        ? "Consent Request Sent — Awaiting Patient Confirmation"
+                        : "Patient Electronic Consent Required"}
+                    </h4>
+                    <p className="text-xs text-[#5C574F] leading-relaxed">
+                      {activePatientPendingConsent
+                        ? `Consent request ${activePatientPendingConsent.consentId} has been delivered to ${activePatient.name}. Records will become accessible as soon as the patient approves.`
+                        : recordsError}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  {activePatientPendingConsent ? (
+                    <>
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-[#E4F1EE] text-[#0F766E] border border-[#0F766E]/30 text-xs font-mono font-semibold">
+                        <Clock className="w-3.5 h-3.5" />
+                        Pending Confirmation
+                      </span>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={async () => {
+                          await loadConsentsList();
+                          await loadActivePatientRecords(activePatient.patientId || activePatient.id);
+                        }}
+                        leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
+                      >
+                        Check Status
+                      </Button>
+                    </>
+                  ) : (
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      disabled={consentRequestLoading}
+                      onClick={handleRequestConsentForActivePatient}
+                      leftIcon={
+                        consentRequestLoading ? (
+                          <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <ShieldCheck className="w-3.5 h-3.5" />
+                        )
+                      }
+                    >
+                      {consentRequestLoading ? "Sending Request..." : "Request Patient Consent"}
+                    </Button>
+                  )}
+                </div>
+              </div>
             </div>
           ) : (
             <div className="space-y-3">

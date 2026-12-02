@@ -10,7 +10,6 @@ import {
   MapPin,
   Users,
   ShieldAlert,
-  ShieldCheck,
 } from "lucide-react";
 import {
   fetchInstitutions,
@@ -20,9 +19,6 @@ import {
   reviewPractitioner,
   fetchAdminUsers,
   updateAdminUserStatus,
-  fetchAdminOverview,
-  fetchAdminAudit,
-  verifyAuditChain,
 } from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
 import type {
@@ -31,7 +27,6 @@ import type {
   FacilityStatus,
   PractitionerVerificationItem,
   AdminUserItem,
-  AuditChainVerificationReport,
 } from "../../types/api";
 import { PageHeader } from "../ui/PageHeader";
 import { StatCard } from "../ui/StatCard";
@@ -40,7 +35,7 @@ import { Button } from "../ui/Button";
 
 export function AdminManagementView() {
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState<"institutions" | "practitioners" | "users" | "audit">("institutions");
+  const [activeTab, setActiveTab] = useState<"institutions" | "practitioners" | "users">("institutions");
 
   // Institutions State
   const [institutions, setInstitutions] = useState<FacilityItem[]>([]);
@@ -77,18 +72,6 @@ export function AdminManagementView() {
   const [userPage, setUserPage] = useState(1);
   const [userTotalPages, setUserTotalPages] = useState(1);
   const [userTotalCount, setUserTotalCount] = useState(0);
-
-  // Audit & Operational Overview State
-  const [adminOverview, setAdminOverview] = useState<{
-    totalUsers: number;
-    activeSessions: number;
-    totalConsents: number;
-    grantedConsents: number;
-  } | null>(null);
-  const [auditLogs, setAuditLogs] = useState<any[]>([]);
-  const [auditLoading, setAuditLoading] = useState(false);
-  const [chainReport, setChainReport] = useState<AuditChainVerificationReport | null>(null);
-  const [verifyingChain, setVerifyingChain] = useState(false);
 
   // User Status Confirmation Modal
   const [userStatusTarget, setUserStatusTarget] = useState<AdminUserItem | null>(null);
@@ -180,34 +163,6 @@ export function AdminManagementView() {
     }
   }, [userPage, userRoleFilter, userStatusFilter, userSearch]);
 
-  const loadAuditData = useCallback(async () => {
-    setAuditLoading(true);
-    try {
-      const [overviewRes, logsRes] = await Promise.all([
-        fetchAdminOverview(),
-        fetchAdminAudit(),
-      ]);
-      setAdminOverview(overviewRes);
-      setAuditLogs(Array.isArray(logsRes) ? logsRes : []);
-    } catch (err) {
-      console.error("Failed to load admin audit overview", err);
-    } finally {
-      setAuditLoading(false);
-    }
-  }, []);
-
-  const handleVerifyAuditChain = async () => {
-    setVerifyingChain(true);
-    try {
-      const report = await verifyAuditChain();
-      setChainReport(report);
-    } catch (err) {
-      console.error("Failed to verify audit chain", err);
-    } finally {
-      setVerifyingChain(false);
-    }
-  };
-
   useEffect(() => {
     if (activeTab === "institutions") {
       loadInstitutions();
@@ -215,10 +170,8 @@ export function AdminManagementView() {
       loadPractitioners();
     } else if (activeTab === "users") {
       loadUsers();
-    } else if (activeTab === "audit") {
-      loadAuditData();
     }
-  }, [activeTab, loadInstitutions, loadPractitioners, loadUsers, loadAuditData]);
+  }, [activeTab, loadInstitutions, loadPractitioners, loadUsers]);
 
   const handleConfirmUserStatus = async () => {
     if (!userStatusTarget) return;
@@ -360,13 +313,12 @@ export function AdminManagementView() {
               onClick={() => {
                 if (activeTab === "institutions") loadInstitutions();
                 else if (activeTab === "practitioners") loadPractitioners();
-                else if (activeTab === "users") loadUsers();
-                else loadAuditData();
+                else loadUsers();
               }}
               leftIcon={
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${
-                    instLoading || practLoading || usersLoading || auditLoading ? "animate-spin" : ""
+                    instLoading || practLoading || usersLoading ? "animate-spin" : ""
                   }`}
                 />
               }
@@ -481,18 +433,6 @@ export function AdminManagementView() {
           >
             {userTotalCount || adminUsers.length}
           </span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("audit")}
-          className={`flex items-center gap-2 px-3.5 py-1.5 text-xs rounded-none transition-all cursor-pointer whitespace-nowrap ${
-            activeTab === "audit"
-              ? "bg-white text-[#0F766E] shadow-2xs font-bold"
-              : "text-[#5C574F] hover:text-[#191817] hover:bg-white/60 font-medium"
-          }`}
-        >
-          <ShieldCheck className="w-3.5 h-3.5" />
-          <span>Audit &amp; Chain Integrity</span>
         </button>
       </div>
 
@@ -986,121 +926,6 @@ export function AdminManagementView() {
                     Next
                   </Button>
                 </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* TAB 4: AUDIT METADATA & CRYPTOGRAPHIC CHAIN INTEGRITY */}
-      {activeTab === "audit" && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <StatCard
-              title="Total Users"
-              value={adminOverview?.totalUsers ?? "—"}
-              subtitle="All platform roles"
-              icon={<Users className="w-4 h-4 text-[#0F766E]" />}
-            />
-            <StatCard
-              title="Active Sessions"
-              value={adminOverview?.activeSessions ?? "—"}
-              subtitle="Non-revoked cookies"
-              icon={<ShieldCheck className="w-4 h-4 text-[#0F766E]" />}
-            />
-            <StatCard
-              title="Total Consents"
-              value={adminOverview?.totalConsents ?? "—"}
-              subtitle="All artifacts"
-              icon={<History className="w-4 h-4 text-[#0F766E]" />}
-            />
-            <StatCard
-              title="Active Consents"
-              value={adminOverview?.grantedConsents ?? "—"}
-              subtitle="Currently granted"
-              icon={<UserCheck className="w-4 h-4 text-[#0F766E]" />}
-            />
-          </div>
-
-          <div className="p-4 bg-white border border-[#D0E5E1] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div className="text-xs font-bold text-[#191817]">SHA-256 Hash-Chained Audit Ledger Verification</div>
-              <div className="text-[11px] text-[#5C574F]">
-                Recompute sequential hashes across all AuditLog entries to detect unauthorized modification or deletions.
-              </div>
-            </div>
-            <Button
-              variant="primary"
-              size="sm"
-              isLoading={verifyingChain}
-              onClick={handleVerifyAuditChain}
-              leftIcon={<ShieldCheck className="w-3.5 h-3.5" />}
-            >
-              Verify SHA-256 Chain
-            </Button>
-          </div>
-
-          {chainReport && (
-            <div
-              className={`p-3.5 border text-xs flex items-center justify-between gap-3 ${
-                chainReport.valid
-                  ? "bg-emerald-50 border-emerald-200 text-emerald-900"
-                  : "bg-rose-50 border-rose-200 text-rose-900"
-              }`}
-            >
-              <div>
-                <strong>Chain Integrity: {chainReport.integrityStatus}</strong> — Verified{" "}
-                <span className="font-mono">{chainReport.totalVerified}</span> events
-                {chainReport.headSequence ? ` (Head Sequence #${chainReport.headSequence})` : ""}
-                {chainReport.error ? ` — ${chainReport.error}` : ""}
-              </div>
-              <Badge variant={chainReport.valid ? "success" : "danger"} size="sm">
-                {chainReport.valid ? "INTACT" : "TAMPERED"}
-              </Badge>
-            </div>
-          )}
-
-          <div className="bg-white rounded-none border border-[#D0E5E1] shadow-2xs overflow-hidden">
-            {auditLoading ? (
-              <div className="p-8 text-center text-xs text-[#7A746B]">Loading audit metadata...</div>
-            ) : auditLogs.length === 0 ? (
-              <div className="p-8 text-center text-xs text-[#7A746B]">No audit metadata events recorded yet.</div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-xs">
-                  <thead>
-                    <tr className="bg-[#F8FBFA] border-b border-[#D0E5E1] text-[10px] font-mono tracking-wider text-[#6E685F] uppercase">
-                      <th className="py-3 px-4">Seq</th>
-                      <th className="py-3 px-4">Action</th>
-                      <th className="py-3 px-4">Principal Role</th>
-                      <th className="py-3 px-4">Target Resource</th>
-                      <th className="py-3 px-4">Outcome</th>
-                      <th className="py-3 px-4">Timestamp</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#D0E5E1]/70">
-                    {auditLogs.slice(0, 30).map((log, idx) => (
-                      <tr key={log.eventId || idx} className="hover:bg-[#F0F7F6]/40">
-                        <td className="py-2.5 px-4 font-mono text-[11px] text-[#0F766E]">
-                          #{log.sequenceNumber ?? "—"}
-                        </td>
-                        <td className="py-2.5 px-4 font-semibold text-[#191817]">{log.action}</td>
-                        <td className="py-2.5 px-4 uppercase font-mono text-[10px] text-[#5C574F]">
-                          {log.principalRole || "system"}
-                        </td>
-                        <td className="py-2.5 px-4 text-[#5C574F]">{log.targetResourceType}</td>
-                        <td className="py-2.5 px-4">
-                          <Badge variant={log.outcome === "ALLOWED" ? "success" : "danger"} size="sm">
-                            {log.outcome}
-                          </Badge>
-                        </td>
-                        <td className="py-2.5 px-4 font-mono text-[10px] text-[#7A746B]">
-                          {log.timestamp ? new Date(log.timestamp).toLocaleString() : "—"}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
               </div>
             )}
           </div>

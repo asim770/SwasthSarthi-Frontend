@@ -129,10 +129,12 @@ export default function App() {
     prevAuthRef.current = isAuthenticated;
   }, [isAuthenticated]);
 
-  // Redirect administrator away from patient clinical records
+  // Redirect administrator away from patient clinical records and consent management
   useEffect(() => {
     if (user?.role === "admin" && currentRoute === "records") {
       setCurrentRoute("dashboard");
+    } else if (user?.role === "admin" && currentRoute === "consents") {
+      setCurrentRoute("access");
     }
   }, [user?.role, currentRoute]);
 
@@ -155,8 +157,8 @@ export default function App() {
   const handleSuccessfulLogin = useCallback((role?: string) => {
     setIsLoginModalOpen(false);
     setAuthRedirectError(null);
-    if (window.location.pathname === "/login") {
-      window.history.pushState({}, "", "/");
+    if (window.location.pathname !== "/dashboard") {
+      window.history.replaceState({}, "", "/dashboard");
     }
     if (role === "doctor") setCurrentRoute("dashboard");
     else if (role === "laboratory") setCurrentRoute("dashboard");
@@ -314,7 +316,7 @@ export default function App() {
               <PatientAccessHistoryView />
             )
           ) : currentRoute === "notifications" ? (
-            <NotificationListView />
+            <NotificationListView onNavigate={setCurrentRoute} />
           ) : currentRoute === "settings" && user?.role === "admin" ? (
             <AdminManagementView />
           ) : (

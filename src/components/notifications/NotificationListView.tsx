@@ -23,8 +23,13 @@ import { PageHeader } from "../ui/PageHeader";
 import { Button } from "../ui/Button";
 import { EmptyState } from "../ui/EmptyState";
 import type { NotificationItem, NotificationCategory } from "../../types/api";
+import type { NavigationRoute } from "../layout/navigation";
 
-export function NotificationListView() {
+interface NotificationListViewProps {
+  onNavigate?: (route: NavigationRoute) => void;
+}
+
+export function NotificationListView({ onNavigate }: NotificationListViewProps) {
   const { user, isAuthenticated } = useAuth();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -290,6 +295,20 @@ export function NotificationListView() {
                 </div>
 
                 <div className="flex items-center gap-1 shrink-0">
+                  {n.category === "CONSENT" && user?.role === "patient" && onNavigate && (
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={async () => {
+                        if (!n.isRead) {
+                          await handleMarkOne(n.notificationId);
+                        }
+                        onNavigate("consents");
+                      }}
+                    >
+                      Review &amp; Approve
+                    </Button>
+                  )}
                   {!n.isRead && (
                     <button
                       onClick={() => handleMarkOne(n.notificationId)}

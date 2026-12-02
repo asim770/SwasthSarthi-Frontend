@@ -22,14 +22,13 @@ import {
   AlertCircle,
   ShieldAlert,
   ChevronRight,
-  User,
   Lock,
   CheckCircle2,
+  Clock,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import {
   fetchTimelineRecords,
-  fetchDiscoverablePatients,
   fetchConsents,
   searchPatientByPatientId,
   requestDoctorConsent,
@@ -65,14 +64,14 @@ function cleanDisplay(str?: string): string {
 export const PatientTimelineView: React.FC = () => {
   const { user, isAuthenticated } = useAuth();
 
-  // Selected Patient State (for Doctor view)
-  const [patients, setPatients] = useState<DiscoverablePatient[]>([]);
+  // Selected Patient State (for Doctor view - populated only via Patient ID search)
   const [selectedPatientId, setSelectedPatientId] = useState<string>("");
   const [selectedPatientName, setSelectedPatientName] = useState<string>("");
 
   // Consent Context
   const [consents, setConsents] = useState<ConsentItem[]>([]);
   const [activeConsent, setActiveConsent] = useState<ConsentItem | null>(null);
+  const [pendingConsent, setPendingConsent] = useState<ConsentItem | null>(null);
 
   // Filter and Search State
   const [selectedType, setSelectedType] = useState<string>("ALL");
@@ -102,9 +101,8 @@ export const PatientTimelineView: React.FC = () => {
 
   // Resolve active Patient readable ID (SS-PAT-XXXXXX)
   const currentPatientCustomId = useMemo(() => {
-    const pt = patients.find((p) => p.id === selectedPatientId);
-    return pt?.patientId || patientLookupResult?.patientId || selectedPatientId;
-  }, [patients, selectedPatientId, patientLookupResult]);
+    return patientLookupResult?.patientId || selectedPatientId;
+  }, [selectedPatientId, patientLookupResult]);
 
   const handleLookupPatient = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -121,12 +119,6 @@ export const PatientTimelineView: React.FC = () => {
       setSelectedPatientId(patient.id);
       setSelectedPatientName(patient.name);
 
-      // Add to patient dropdown list if not present
-      setPatients((prev) => {
-        if (prev.some((p) => p.id === patient.id)) return prev;
-        return [patient, ...prev];
-      });
-
       // Reload consents to check if this doctor already has access to this patient
       const updatedConsents = await fetchConsents();
       setConsents(updatedConsents);
@@ -135,6 +127,8 @@ export const PatientTimelineView: React.FC = () => {
         err instanceof Error ? err.message : `Patient with ID ${query} was not found.`
       );
       setPatientLookupResult(null);
+      setSelectedPatientId("");
+      setSelectedPatientName("");
     } finally {
       setSearchingPatient(false);
     }
@@ -147,20 +141,22 @@ export const PatientTimelineView: React.FC = () => {
     setConsentRequestSuccess(null);
 
     try {
-      await requestDoctorConsent({
+      const created = await requestDoctorConsent({
         patientId: selectedPatientId,
         hiTypes: [
-          "OPConsultation",
           "DiagnosticReport",
-          "Prescription",
-          "DischargeSummary",
-          "ImmunizationRecord",
+          "Observation",
+          "MedicationRequest",
+          "MedicationDispense",
+          "Encounter",
+          "Immunization",
+          "DocumentReference",
         ],
         expireDurationDays: 30,
         purpose: "Clinical review, diagnosis, and treatment follow-up",
       });
       setConsentRequestSuccess(
-        "Consent request sent! The patient has received an in-app authorization notification."
+        `Consent request sent (${created.consentId})! The patient has received an in-app authorization notification.`
       );
       const updated = await fetchConsents();
       setConsents(updated);
@@ -171,7 +167,7 @@ export const PatientTimelineView: React.FC = () => {
     }
   };
 
-  // 1. Initial Identity and Patient Resolution
+  // 1. Initial Identity and Consent Resolution
   useEffect(() => {
     let mounted = true;
     if (!isAuthenticated || !user) return;
@@ -180,23 +176,10 @@ export const PatientTimelineView: React.FC = () => {
       setSelectedPatientId(user.id);
       setSelectedPatientName(user.name);
     } else if (user.role === "doctor") {
-      fetchDiscoverablePatients()
-        .then((pts) => {
-          if (!mounted) return;
-          const cleanPts = pts.filter(
-            (p) =>
-              p.name !== "Rahul Verma" &&
-              p.patientId !== "PID-10000001" &&
-              !p.email?.includes("synthetic.demo") &&
-              p.abhaAddress !== "rahul.verma@sbx"
-          );
-          setPatients(cleanPts);
-          if (cleanPts.length > 0) {
-            setSelectedPatientId(cleanPts[0].id);
-            setSelectedPatientName(cleanPts[0].name);
-          }
-        })
-        .catch((err) => console.warn("Patient discovery warning:", err));
+      // Do not auto-select any patient; wait for explicit Patient ID search
+      setSelectedPatientId("");
+      setSelectedPatientName("");
+      setPatientLookupResult(null);
 
       fetchConsents()
         .then((items) => {
@@ -211,29 +194,46 @@ export const PatientTimelineView: React.FC = () => {
     };
   }, [user, isAuthenticated]);
 
-  // 2. Resolve Active Consent for Doctor on Selected Patient
+  // 2. Resolve Active & Pending Consent for Doctor on Selected Patient
   useEffect(() => {
     if (user?.role !== "doctor" || !selectedPatientId) {
       setActiveConsent(null);
+      setPendingConsent(null);
       return;
     }
 
     const now = new Date();
-    const match = consents.find((c) => {
+    const matchesSelectedPatient = (c: ConsentItem) => {
       const pid = typeof c.patientId === "object" ? c.patientId?._id : c.patientId;
-      return (
-        pid === selectedPatientId &&
+      return pid === selectedPatientId;
+    };
+
+    const activeMatch = consents.find(
+      (c) =>
+        matchesSelectedPatient(c) &&
         ["APPROVED", "GRANTED"].includes(c.status) &&
         new Date(c.expiresAt) > now
-      );
-    });
+    );
 
-    setActiveConsent(match || null);
+    const pendingMatch = consents.find(
+      (c) =>
+        matchesSelectedPatient(c) &&
+        ["PENDING", "REQUESTED"].includes(c.status) &&
+        new Date(c.expiresAt) > now
+    );
+
+    setActiveConsent(activeMatch || null);
+    setPendingConsent(pendingMatch || null);
   }, [consents, selectedPatientId, user]);
 
   // 3. Load Timeline Records
   const loadTimeline = useCallback(async () => {
-    if (!selectedPatientId) return;
+    if (!selectedPatientId) {
+      setRecords([]);
+      setError(null);
+      setLoading(false);
+      return;
+    }
 
     setLoading(true);
     setError(null);
@@ -441,7 +441,7 @@ export const PatientTimelineView: React.FC = () => {
       {user?.role === "doctor" && (
         <Card className="border-[#D0E5E1] rounded-none bg-white shadow-none">
           <CardContent className="p-4 space-y-4 text-xs">
-            {/* Top row: Patient ID Search & Quick Selection Dropdown */}
+            {/* Top row: Patient ID Search */}
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-[#D0E5E1]">
               {/* Patient ID Search Input */}
               <form onSubmit={handleLookupPatient} className="flex items-center gap-2 flex-1 max-w-md">
@@ -465,32 +465,9 @@ export const PatientTimelineView: React.FC = () => {
                   Lookup
                 </Button>
               </form>
-
-              {/* Patient Selection Dropdown */}
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-[#1A1918] flex items-center gap-1.5 shrink-0 text-xs font-mono uppercase tracking-wider text-[11px]">
-                  <User className="w-4 h-4 text-[#0F766E]" />
-                  Active Patient:
-                </span>
-                <select
-                  value={selectedPatientId}
-                  onChange={(e) => {
-                    const pid = e.target.value;
-                    setSelectedPatientId(pid);
-                    const p = patients.find((pt) => pt.id === pid);
-                    if (p) setSelectedPatientName(p.name);
-                  }}
-                  className="bg-white border border-[#B6D6D0] rounded-none px-3 py-1.5 font-bold text-xs text-[#1A1918] focus:outline-none focus:ring-1 focus:ring-[#1A1918]"
-                >
-                  {patients
-                    .filter((p) => p.name !== "Rahul Verma" && p.patientId !== "PID-10000001")
-                    .map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name} {p.patientId ? `• ${p.patientId}` : `• ${p.abhaAddress}`}
-                      </option>
-                    ))}
-                </select>
-              </div>
+              <span className="text-[11px] font-mono text-[#69655E]">
+                Enter a Patient ID to look up identity and request record access
+              </span>
             </div>
 
             {/* Patient Search Feedback Messages */}
@@ -507,53 +484,77 @@ export const PatientTimelineView: React.FC = () => {
               </div>
             )}
 
-            {/* Minimal Patient Identity Card & Consent Bar */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-[#F0F7F6] p-3 border border-[#D0E5E1] rounded-none">
-              {/* Minimal Identity Info */}
-              <div className="space-y-1">
-                <div className="flex items-center gap-3">
-                  <span className="font-bold text-sm text-[#1A1918] font-editorial-serif">{selectedPatientName || "Selected Patient"}</span>
-                  <span className="font-mono text-xs px-2 py-0.5 bg-[#F0F7F6] text-[#0F766E] border border-[#D0E5E1] font-bold">
-                    {currentPatientCustomId}
-                  </span>
-                </div>
-                <p className="text-[11px] text-[#69655E] flex items-center gap-1.5 font-mono">
-                  <Lock className="w-3 h-3 text-[#0F766E]" />
-                  <span>Minimal patient identity disclosed per privacy regulations. Complete clinical records require patient consent.</span>
-                </p>
-              </div>
-
-              {/* Consent Status & Action */}
-              <div className="flex items-center gap-2 shrink-0">
-                {activeConsent ? (
-                  <div className="flex items-center gap-2 bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 text-xs font-semibold rounded-none font-mono">
-                    <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                    <span>
-                      Consent Active #{activeConsent.consentId} (Expires: {new Date(activeConsent.expiresAt).toLocaleDateString()})
+            {/* Minimal Patient Identity Card & Consent Bar (Shown ONLY after lookup) */}
+            {selectedPatientId ? (
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-[#F0F7F6] p-3 border border-[#D0E5E1] rounded-none">
+                {/* Minimal Identity Info */}
+                <div className="space-y-1">
+                  <div className="flex items-center gap-3">
+                    <span className="font-bold text-sm text-[#1A1918] font-editorial-serif">{selectedPatientName || "Selected Patient"}</span>
+                    <span className="font-mono text-xs px-2 py-0.5 bg-[#F0F7F6] text-[#0F766E] border border-[#D0E5E1] font-bold">
+                      {currentPatientCustomId}
                     </span>
                   </div>
-                ) : (
-                  <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-1.5 bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 text-xs font-semibold rounded-none font-mono">
-                      <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
-                      <span>Consent Required</span>
+                  <p className="text-[11px] text-[#69655E] flex items-center gap-1.5 font-mono">
+                    <Lock className="w-3 h-3 text-[#0F766E]" />
+                    <span>Minimal patient identity disclosed per privacy regulations. Complete clinical records require patient consent.</span>
+                  </p>
+                </div>
+
+                {/* Consent Status & Action */}
+                <div className="flex items-center gap-2 shrink-0">
+                  {activeConsent ? (
+                    <div className="flex items-center gap-2 bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 text-xs font-semibold rounded-none font-mono">
+                      <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                      <span>
+                        Consent Active #{activeConsent.consentId} (Expires: {new Date(activeConsent.expiresAt).toLocaleDateString()})
+                      </span>
                     </div>
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      onClick={handleRequestConsent}
-                      disabled={requestingConsent || !selectedPatientId}
-                      leftIcon={requestingConsent ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <ShieldCheck className="w-3.5 h-3.5" />}
-                    >
-                      Request Patient Consent
-                    </Button>
-                  </div>
-                )}
+                  ) : pendingConsent ? (
+                    <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-1.5 bg-[#E4F1EE] text-[#0F766E] border border-[#0F766E]/30 px-2.5 py-1.5 text-xs font-semibold rounded-none font-mono">
+                        <Clock className="w-3.5 h-3.5 text-[#0F766E]" />
+                        <span>Consent Pending Approval ({pendingConsent.consentId})</span>
+                      </div>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled
+                        leftIcon={<CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />}
+                      >
+                        Request Sent
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-1.5 bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 text-xs font-semibold rounded-none font-mono">
+                        <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
+                        <span>Consent Required</span>
+                      </div>
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={handleRequestConsent}
+                        disabled={requestingConsent || !selectedPatientId}
+                        leftIcon={requestingConsent ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <ShieldCheck className="w-3.5 h-3.5" />}
+                      >
+                        Request Patient Consent
+                      </Button>
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="p-5 bg-[#F0F7F6] border border-[#D0E5E1] text-center text-xs text-[#5C574F]">
+                Search a patient by Patient ID above to check consent status and view clinical records.
+              </div>
+            )}
           </CardContent>
         </Card>
       )}
+
+      {(user?.role !== "doctor" || selectedPatientId) && (
+        <>
 
       {/* Filter and Search Bar */}
       <Card className="rounded-none border-[#D0E5E1] shadow-none bg-white">
@@ -641,21 +642,19 @@ export const PatientTimelineView: React.FC = () => {
                 <button
                   key={f.id}
                   onClick={() => setSelectedType(f.id)}
-                  className={`px-3 py-1.5 rounded-none text-xs font-medium shrink-0 transition-all flex items-center gap-1.5 cursor-pointer ${
-                    selectedType === f.id
-                      ? "bg-[#1A1918] text-white shadow-2xs font-semibold"
-                      : "bg-[#F0F7F6] text-[#5C574F] border border-[#D0E5E1] hover:bg-white hover:text-[#191817]"
-                  }`}
+                  className={`px-3 py-1.5 rounded-none text-xs font-medium shrink-0 transition-all flex items-center gap-1.5 cursor-pointer ${selectedType === f.id
+                    ? "bg-[#1A1918] text-white shadow-2xs font-semibold"
+                    : "bg-[#F0F7F6] text-[#5C574F] border border-[#D0E5E1] hover:bg-white hover:text-[#191817]"
+                    }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
                   <span>{f.label}</span>
                   {count > 0 && (
                     <span
-                      className={`text-[10px] px-1.5 py-0.2 rounded-none font-mono ${
-                        selectedType === f.id
-                          ? "bg-white/20 text-white"
-                          : "bg-[#D0E5E1] text-[#1A1918]"
-                      }`}
+                      className={`text-[10px] px-1.5 py-0.2 rounded-none font-mono ${selectedType === f.id
+                        ? "bg-white/20 text-white"
+                        : "bg-[#D0E5E1] text-[#1A1918]"
+                        }`}
                     >
                       {count}
                     </span>
@@ -700,8 +699,8 @@ export const PatientTimelineView: React.FC = () => {
             user?.role === "doctor" && !activeConsent
               ? "Active patient electronic consent is required before accessing records."
               : (fromDate || toDate || searchQuery || selectedType !== "ALL" || selectedInstitution !== "ALL")
-              ? "No medical records match your current filter criteria. Try clearing search filters."
-              : "There are no clinical records linked to your health identifier yet. New records from hospital visits and diagnostic tests will appear here."
+                ? "No medical records match your current filter criteria. Try clearing search filters."
+                : "There are no clinical records linked to your health identifier yet. New records from hospital visits and diagnostic tests will appear here."
           }
           action={
             user?.role === "doctor" ? (
@@ -804,6 +803,8 @@ export const PatientTimelineView: React.FC = () => {
             </div>
           ))}
         </div>
+      )}
+        </>
       )}
 
       {/* Modals */}

@@ -16,6 +16,8 @@ import {
   Building2,
   Lock,
   RefreshCw,
+  CheckCircle2,
+  X,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import {
@@ -81,6 +83,7 @@ export const ConsentManagementView: React.FC = () => {
   const [requestDateTo, setRequestDateTo] = useState<string>("2026-12-31");
   const [requestValidityDays, setRequestValidityDays] = useState<number>(30);
   const [requestError, setRequestError] = useState<string | null>(null);
+  const [requestSuccess, setRequestSuccess] = useState<string | null>(null);
 
   // Load consents from backend
   const loadConsents = useCallback(async () => {
@@ -246,7 +249,7 @@ export const ConsentManagementView: React.FC = () => {
 
     try {
       const expiresAt = new Date(Date.now() + requestValidityDays * 24 * 60 * 60 * 1000).toISOString();
-      await createConsentRequest({
+      const created = await createConsentRequest({
         patientId: selectedPatientId,
         purpose: requestPurpose.trim(),
         hiTypes: requestHiTypes,
@@ -256,6 +259,9 @@ export const ConsentManagementView: React.FC = () => {
       });
 
       setIsRequestModalOpen(false);
+      setRequestSuccess(
+        `Consent request ${created.consentId} sent to the patient for confirmation.`
+      );
       await loadConsents();
     } catch (err) {
       setRequestError(err instanceof Error ? err.message : "Failed to create consent request.");
@@ -341,6 +347,23 @@ export const ConsentManagementView: React.FC = () => {
           <span>
             Consent requests sent to patients must be approved before medical records become accessible.
           </span>
+        </div>
+      )}
+
+      {requestSuccess && (
+        <div className="p-3.5 bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3 text-xs text-emerald-900">
+          <div className="flex items-center gap-2.5">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span className="font-medium">{requestSuccess}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setRequestSuccess(null)}
+            className="text-emerald-700 hover:text-emerald-900 p-1 cursor-pointer"
+            aria-label="Dismiss confirmation"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
         </div>
       )}
 

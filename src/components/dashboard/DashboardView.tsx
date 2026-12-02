@@ -33,6 +33,8 @@ import {
   changePassword,
   linkGoogleAccount,
   fetchGoogleConfig,
+  approveConsent,
+  denyConsent,
   ApiError,
 } from "../../api/client";
 import {
@@ -130,6 +132,44 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     const list = liveInfo?.consents || [];
     return list.filter((c: any) => c.status === "APPROVED" || c.status === "GRANTED").length;
   }, [liveInfo]);
+
+  const pendingConsents = useMemo(() => {
+    const list = liveInfo?.consents || [];
+    const now = new Date();
+    return list.filter(
+      (c: any) =>
+        (c.status === "PENDING" || c.status === "REQUESTED") &&
+        (!c.expiresAt || new Date(c.expiresAt) > now)
+    );
+  }, [liveInfo]);
+
+  const [consentActionId, setConsentActionId] = useState<string | null>(null);
+  const [consentFeedback, setConsentFeedback] = useState<string | null>(null);
+
+  const handleQuickConsentDecision = async (
+    consentId: string,
+    decision: "approve" | "deny"
+  ) => {
+    setConsentActionId(consentId);
+    setConsentFeedback(null);
+    try {
+      if (decision === "approve") {
+        await approveConsent(consentId);
+        setConsentFeedback(`Consent ${consentId} approved. Doctor can now view your records.`);
+      } else {
+        await denyConsent(consentId, "Denied by patient from dashboard");
+        setConsentFeedback(`Consent ${consentId} denied.`);
+      }
+      await loadPatientData();
+      window.dispatchEvent(new CustomEvent("swaasthsaarthi-notification-update"));
+    } catch (err: any) {
+      setConsentFeedback(
+        err instanceof Error ? err.message : "Failed to update consent decision."
+      );
+    } finally {
+      setConsentActionId(null);
+    }
+  };
 
   const handleDownloadLabReport = (report: any) => {
     const esc = (val: unknown) =>
@@ -779,6 +819,114 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <Button type="button" variant="secondary" size="sm" onClick={loadPatientData}>
             Retry
           </Button>
+        </div>
+      )}
+
+      {consentFeedback && (
+        <div className="p-3 bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span className="font-medium">{consentFeedback}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setConsentFeedback(null)}
+            className="text-emerald-700 hover:text-emerald-900 font-semibold cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {pendingConsents.length > 0 && (
+        <div className="bg-white border border-amber-300 border-l-4 border-l-amber-500 p-4 sm:p-5 space-y-3 shadow-[0_4px_20px_rgba(26,25,24,0.04)]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-[#D0E5E1]">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-amber-600 shrink-0" />
+              <h3 className="text-sm font-editorial-serif font-bold text-[#191817]">
+                Action Required: Pending Consent Request{pendingConsents.length > 1 ? "s" : ""} ({pendingConsents.length})
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigateRoute("consents")}
+              className="text-xs font-semibold text-[#0F766E] hover:underline cursor-pointer text-left sm:text-right"
+            >
+              Open Consent Manager &rarr;
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            {pendingConsents.map((c: any) => {
+              const docObj = typeof c.requesterDoctorId === "object" ? c.requesterDoctorId : null;
+              const docName = docObj?.name || "Attending Physician";
+              const isBusy = consentActionId === c.consentId;
+              return (
+                <div
+                  key={c.consentId}
+                  className="p-3.5 bg-[#F0F7F6] border border-[#D0E5E1] flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-[11px] font-bold px-2 py-0.5 bg-white border border-[#D0E5E1] text-[#191817]">
+                        {c.consentId}
+                      </span>
+                      <span className="text-xs font-bold text-[#191817]">
+                        Dr. {docName.replace(/^Dr\.\s*/i, "")}
+                      </span>
+                      {c.requesterFacility && (
+                        <span className="text-xs text-[#5C574F]">• {c.requesterFacility}</span>
+                      )}
+                    </div>
+                    <p className="text-xs text-[#5C574F]">
+                      Purpose: <strong className="text-[#191817]">{c.purpose}</strong>
+                    </p>
+                    {Array.isArray(c.hiTypes) && c.hiTypes.length > 0 && (
+                      <div className="flex flex-wrap gap-1 pt-0.5">
+                        {c.hiTypes.map((t: string) => (
+                          <span
+                            key={t}
+                            className="px-1.5 py-0.5 bg-white border border-[#D0E5E1] font-mono text-[10px] text-[#0F766E]"
+                          >
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      disabled={isBusy}
+                      onClick={() => handleQuickConsentDecision(c.consentId, "approve")}
+                    >
+                      {isBusy ? "Processing..." : "Approve Access"}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="danger"
+                      size="sm"
+                      disabled={isBusy}
+                      onClick={() => handleQuickConsentDecision(c.consentId, "deny")}
+                    >
+                      Deny
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => onNavigateRoute("consents")}
+                    >
+                      Review Scope
+                    </Button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
 
