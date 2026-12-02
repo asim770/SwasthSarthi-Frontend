@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import { Clock, Copy, Check, Search, AlertCircle, ShieldCheck, KeyRound, Eye, EyeOff, FlaskConical, Stethoscope, Activity, FileText, Calendar, Download, TrendingUp, Heart, Droplet, Upload, ArrowRight, ChevronRight, Pill, Hospital, Lock, } from "lucide-react";
+import { Clock, Copy, Check, Search, AlertCircle, ShieldCheck, FlaskConical, Stethoscope, Activity, FileText, Download, Upload, ChevronRight, Pill, Droplet, Lock, } from "lucide-react";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
 import { useAuth } from "../../context/AuthContext";
-import { fetchPatientComprehensiveInfo, changePassword, linkGoogleAccount, fetchGoogleConfig, approveConsent, denyConsent, ApiError, } from "../../api/client";
+import { fetchPatientComprehensiveInfo, approveConsent, denyConsent, } from "../../api/client";
 export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, onSelectConsent: _onSelectConsent, onNavigateRoute, records: _fallbackRecords, consents: _fallbackConsents, }) => {
     const { user } = useAuth();
-    const [activeTab, setActiveTab] = useState("overview");
+    const [activeTab, setActiveTab] = useState("labs");
     const displayName = user?.name || "Patient";
     const currentPatientId = user?.patientId || "";
     const [copiedPid, setCopiedPid] = useState(false);
@@ -14,24 +14,12 @@ export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, o
     const [liveInfo, setLiveInfo] = useState(null);
     const [loadingLiveInfo, setLoadingLiveInfo] = useState(false);
     const [liveInfoError, setLiveInfoError] = useState(null);
-    // Filters & Search for Unified Records Tab
+    // Filters & Search for Health Records Tab
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedCategory, setSelectedCategory] = useState("ALL");
     const [sortBy, setSortBy] = useState("newest");
     // Selected Record Modal Detail (Internal Preview)
     const [activeDetailRecord, setActiveDetailRecord] = useState(null);
-    // Change Password state
-    const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
-    const [currentPasswordVal, setCurrentPasswordVal] = useState("");
-    const [newPasswordVal, setNewPasswordVal] = useState("");
-    const [confirmNewPasswordVal, setConfirmNewPasswordVal] = useState("");
-    const [showChangePassword, setShowChangePassword] = useState(false);
-    const [passwordChangeLoading, setPasswordChangeLoading] = useState(false);
-    const [passwordChangeMsg, setPasswordChangeMsg] = useState(null);
-    const [passwordChangeError, setPasswordChangeError] = useState(null);
-    // Google Link state
-    const [googleLinkLoading, setGoogleLinkLoading] = useState(false);
-    const [googleLinkMsg, setGoogleLinkMsg] = useState(null);
     // Load Patient Comprehensive Medical Records
     const loadPatientData = useCallback(async () => {
         const pidToFetch = user?.patientId || user?.id;
@@ -56,11 +44,14 @@ export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, o
     }, [user]);
     useEffect(() => {
         loadPatientData();
+        const handleUploaded = () => {
+            loadPatientData();
+        };
+        window.addEventListener("swaasthsaarthi-record-uploaded", handleUploaded);
+        return () => {
+            window.removeEventListener("swaasthsaarthi-record-uploaded", handleUploaded);
+        };
     }, [loadPatientData]);
-    const activeConsentCount = useMemo(() => {
-        const list = liveInfo?.consents || [];
-        return list.filter((c) => c.status === "APPROVED" || c.status === "GRANTED").length;
-    }, [liveInfo]);
     const pendingConsents = useMemo(() => {
         const list = liveInfo?.consents || [];
         const now = new Date();
@@ -117,69 +108,7 @@ export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, o
         setCopiedPid(true);
         setTimeout(() => setCopiedPid(false), 2000);
     };
-    const handleChangePassword = async (e) => {
-        e.preventDefault();
-        if (!currentPasswordVal) {
-            setPasswordChangeError("Current password is required.");
-            return;
-        }
-        if (newPasswordVal.length < 8 || !/^(?=.*[A-Za-z])(?=.*\d).*$/.test(newPasswordVal)) {
-            setPasswordChangeError("New password must be at least 8 characters long and contain both letters and numbers.");
-            return;
-        }
-        if (newPasswordVal !== confirmNewPasswordVal) {
-            setPasswordChangeError("New passwords do not match.");
-            return;
-        }
-        setPasswordChangeLoading(true);
-        setPasswordChangeError(null);
-        setPasswordChangeMsg(null);
-        try {
-            const res = await changePassword({
-                currentPassword: currentPasswordVal,
-                newPassword: newPasswordVal,
-            });
-            setPasswordChangeMsg(res.message || "Password changed successfully.");
-            setCurrentPasswordVal("");
-            setNewPasswordVal("");
-            setConfirmNewPasswordVal("");
-            setTimeout(() => {
-                setShowChangePasswordModal(false);
-                setPasswordChangeMsg(null);
-            }, 2000);
-        }
-        catch (err) {
-            setPasswordChangeError(err instanceof ApiError ? err.message : "Failed to change password. Please check your current password.");
-        }
-        finally {
-            setPasswordChangeLoading(false);
-        }
-    };
-    const handleLinkGoogle = async () => {
-        setGoogleLinkLoading(true);
-        setGoogleLinkMsg(null);
-        try {
-            const cfg = await fetchGoogleConfig();
-            if (!cfg.clientId) {
-                const mockSub = `goog_${Date.now()}`;
-                const mockEmail = user?.email || "patient@gmail.com";
-                const mockToken = `mock-google-token:${mockSub}:${mockEmail}`;
-                const res = await linkGoogleAccount({ credential: mockToken });
-                setGoogleLinkMsg(res.message || "Google account linked successfully!");
-            }
-            else {
-                const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(cfg.clientId)}&redirect_uri=${encodeURIComponent(cfg.redirectUri)}&response_type=code&scope=openid%20email%20profile&prompt=select_account`;
-                window.location.href = authUrl;
-            }
-        }
-        catch (err) {
-            setGoogleLinkMsg(err instanceof ApiError ? err.message : "Failed to link Google account.");
-        }
-        finally {
-            setGoogleLinkLoading(false);
-        }
-    };
-    // Compile Unified Records combining live MongoDB records and fallback synthetic items
+    // Compile Unified Records combining live MongoDB records
     const allUnifiedRecords = useMemo(() => {
         const list = [];
         if (liveInfo?.clinicalRecords && Array.isArray(liveInfo.clinicalRecords)) {
@@ -272,117 +201,6 @@ export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, o
     const doctorReports = useMemo(() => {
         return allUnifiedRecords.filter((r) => r.category === "Encounter" || r.category === "Observation");
     }, [allUnifiedRecords]);
-    // Health Status Measurable Observations derived dynamically from live records
-    const latestVitals = useMemo(() => {
-        if (!liveInfo?.clinicalRecords || !Array.isArray(liveInfo.clinicalRecords))
-            return null;
-        let foundVitals = null;
-        for (const r of liveInfo.clinicalRecords) {
-            const v = r.clinicalData?.vitals;
-            if (v && (v.bp || v.systolic || v.bloodPressure || v.heartRate || v.glucose || v.cholesterol)) {
-                foundVitals = v;
-                break;
-            }
-        }
-        if (!foundVitals)
-            return null;
-        const bpVal = foundVitals.bp || (foundVitals.systolic ? `${foundVitals.systolic}/${foundVitals.diastolic || 80}` : null);
-        const gluVal = foundVitals.glucose || foundVitals.bloodSugar;
-        const cholVal = foundVitals.cholesterol || foundVitals.serumLipid;
-        const hrVal = foundVitals.heartRate || foundVitals.pulse;
-        if (!bpVal && !gluVal && !cholVal && !hrVal)
-            return null;
-        return {
-            bp: bpVal ? {
-                current: bpVal,
-                unit: "mmHg",
-                previous: foundVitals.priorBp || null,
-                status: foundVitals.bpStatus || "Recorded",
-                delta: foundVitals.bpDelta || "Baseline",
-            } : null,
-            glucose: gluVal ? {
-                current: String(gluVal),
-                unit: "mg/dL",
-                previous: foundVitals.priorGlucose || null,
-                status: foundVitals.glucoseStatus || "Normal",
-                delta: foundVitals.glucoseDelta || "Baseline",
-            } : null,
-            cholesterol: cholVal ? {
-                current: String(cholVal),
-                unit: "mg/dL",
-                previous: foundVitals.priorCholesterol || null,
-                status: foundVitals.cholesterolStatus || "Borderline",
-                delta: foundVitals.cholesterolDelta || "Baseline",
-            } : null,
-            heartRate: hrVal ? {
-                current: String(hrVal),
-                unit: "bpm",
-                previous: foundVitals.priorHeartRate || null,
-                status: foundVitals.heartRateStatus || "Optimal",
-                delta: foundVitals.heartRateDelta || "Stable",
-            } : null,
-        };
-    }, [liveInfo]);
-    const activeConditions = useMemo(() => {
-        if (!liveInfo?.clinicalRecords || !Array.isArray(liveInfo.clinicalRecords))
-            return [];
-        const list = [];
-        liveInfo.clinicalRecords.forEach((r) => {
-            const diag = r.clinicalData?.diagnosis || (r.resourceType === "Encounter" && r.clinicalData?.assessment);
-            if (diag && typeof diag === "string") {
-                list.push({
-                    name: diag,
-                    diagnosedDate: r.date ? new Date(r.date).toISOString().split("T")[0] : "Recent",
-                    physician: r.doctorName || "Consulting Physician",
-                    icd: r.clinicalData?.icdCode || undefined,
-                });
-            }
-        });
-        return list;
-    }, [liveInfo]);
-    const currentPrescriptions = useMemo(() => {
-        if (!liveInfo?.prescriptions || !Array.isArray(liveInfo.prescriptions))
-            return [];
-        const items = [];
-        liveInfo.prescriptions.forEach((rx) => {
-            if (rx.status === "ACTIVE" || !rx.status) {
-                (rx.medications || []).forEach((m) => {
-                    items.push({
-                        name: m.name || "Medication",
-                        dosage: m.dosage || "",
-                        frequency: m.frequency || "As prescribed",
-                        duration: m.durationDays ? `${m.durationDays} days` : "Active",
-                        prescriber: rx.doctorName || "Treating Physician",
-                        route: m.route || "Oral",
-                    });
-                });
-            }
-        });
-        return items;
-    }, [liveInfo]);
-    const upcomingFollowUps = useMemo(() => {
-        if (!liveInfo?.clinicalRecords || !Array.isArray(liveInfo.clinicalRecords))
-            return [];
-        const list = [];
-        liveInfo.clinicalRecords.forEach((r) => {
-            const fu = r.clinicalData?.followUpDate || r.clinicalData?.followUp;
-            if (fu) {
-                const d = new Date(fu);
-                const isValid = !isNaN(d.getTime());
-                list.push({
-                    date: isValid ? d.toLocaleDateString("en-US", { day: "2-digit", month: "short", year: "numeric" }) : String(fu),
-                    month: isValid ? d.toLocaleDateString("en-US", { month: "short" }).toUpperCase() : "REV",
-                    day: isValid ? d.toLocaleDateString("en-US", { day: "2-digit" }) : "—",
-                    time: r.clinicalData?.followUpTime || "10:00 AM",
-                    title: r.clinicalData?.followUpReason || `Clinical Follow-up: ${r.title || "Consultation"}`,
-                    physician: r.doctorName || "Treating Physician",
-                    facility: r.providerFacility || "Healthcare Facility",
-                    dept: r.clinicalData?.department || "Outpatient Department",
-                });
-            }
-        });
-        return list;
-    }, [liveInfo]);
     const getAbnormalFlagBadge = (flag) => {
         const norm = (flag || "Normal").toLowerCase();
         if (norm.includes("crit")) {
@@ -417,6 +235,10 @@ export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, o
                 return { label: "Prescription", icon: Pill, color: "text-teal-900 bg-teal-50 border-teal-200" };
             case "MedicationDispense":
                 return { label: "Dispensing", icon: Droplet, color: "text-emerald-900 bg-emerald-50 border-emerald-200" };
+            case "DocumentReference":
+                return { label: "Medical Report", icon: FileText, color: "text-[#0F766E] bg-[#F0F7F6] border-[#D0E5E1]" };
+            case "Immunization":
+                return { label: "Immunization", icon: Activity, color: "text-sky-900 bg-sky-50 border-sky-200" };
             default:
                 return { label: cat, icon: FileText, color: "text-[#5C574F] bg-white border-[#D0E5E1]" };
         }
@@ -519,31 +341,10 @@ export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, o
         </div>
 
         {/* ========================================================================= */}
-        {/* Quick Longitudinal Metrics Strip (Elevated Interactive Cards)             */}
+        {/* Quick Metrics Strip (3 Core Sections Only)                                */}
         {/* ========================================================================= */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-2">
-          {/* 1. Unified Records */}
-          <div onClick={() => setActiveTab("unified")} className="p-3.5 bg-white border border-[#D0E5E1] hover:border-[#0F766E] hover:shadow-[0_4px_16px_rgba(15,118,110,0.08)] transition-all cursor-pointer group flex flex-col justify-between">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono tracking-wider text-[#6E685F] uppercase font-bold">
-                Health Records
-              </span>
-              <div className="w-6 h-6 bg-[#E4F1EE] text-[#0F766E] group-hover:bg-[#0F766E] group-hover:text-white transition-colors flex items-center justify-center">
-                <FileText className="w-3.5 h-3.5"/>
-              </div>
-            </div>
-            <div className="my-2">
-              <span className="text-2xl sm:text-3xl font-editorial-serif font-bold text-[#191817] group-hover:text-[#0F766E] transition-colors block">
-                {allUnifiedRecords.length}
-              </span>
-            </div>
-            <div className="text-[10px] text-[#7A746B] flex items-center justify-between border-t border-[#D0E5E1]/60 pt-1.5">
-              <span>All Types</span>
-              <span className="text-[#0F766E] font-semibold opacity-0 group-hover:opacity-100 transition-opacity">Explore →</span>
-            </div>
-          </div>
-
-          {/* 2. Lab Reports */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+          {/* 1. Lab Reports */}
           <div onClick={() => setActiveTab("labs")} className="p-3.5 bg-white border border-[#D0E5E1] hover:border-[#0F766E] hover:shadow-[0_4px_16px_rgba(15,118,110,0.08)] transition-all cursor-pointer group flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-mono tracking-wider text-[#6E685F] uppercase font-bold">
@@ -564,11 +365,11 @@ export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, o
             </div>
           </div>
 
-          {/* 3. Doctor Encounters */}
+          {/* 2. Doctor Encounters */}
           <div onClick={() => setActiveTab("doctors")} className="p-3.5 bg-white border border-[#D0E5E1] hover:border-[#0F766E] hover:shadow-[0_4px_16px_rgba(15,118,110,0.08)] transition-all cursor-pointer group flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-mono tracking-wider text-[#6E685F] uppercase font-bold">
-                Encounters
+                Doctor Encounters
               </span>
               <div className="w-6 h-6 bg-[#E4F1EE] text-[#0F766E] group-hover:bg-[#0F766E] group-hover:text-white transition-colors flex items-center justify-center">
                 <Stethoscope className="w-3.5 h-3.5"/>
@@ -585,45 +386,24 @@ export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, o
             </div>
           </div>
 
-          {/* 4. Active Medications */}
-          <div onClick={() => onNavigateRoute("prescriptions")} className="p-3.5 bg-white border border-[#D0E5E1] hover:border-[#0F766E] hover:shadow-[0_4px_16px_rgba(15,118,110,0.08)] transition-all cursor-pointer group flex flex-col justify-between">
+          {/* 3. Health Records */}
+          <div onClick={() => setActiveTab("unified")} className="p-3.5 bg-white border border-[#D0E5E1] hover:border-[#0F766E] hover:shadow-[0_4px_16px_rgba(15,118,110,0.08)] transition-all cursor-pointer group flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-mono tracking-wider text-[#6E685F] uppercase font-bold">
-                Medications
+                Health Records
               </span>
               <div className="w-6 h-6 bg-[#E4F1EE] text-[#0F766E] group-hover:bg-[#0F766E] group-hover:text-white transition-colors flex items-center justify-center">
-                <Pill className="w-3.5 h-3.5"/>
+                <FileText className="w-3.5 h-3.5"/>
               </div>
             </div>
             <div className="my-2">
               <span className="text-2xl sm:text-3xl font-editorial-serif font-bold text-[#191817] group-hover:text-[#0F766E] transition-colors block">
-                {currentPrescriptions.length}
+                {allUnifiedRecords.length}
               </span>
             </div>
             <div className="text-[10px] text-[#7A746B] flex items-center justify-between border-t border-[#D0E5E1]/60 pt-1.5">
-              <span>{currentPrescriptions.length > 0 ? "Active Rx Regimen" : "No active regimen"}</span>
-              <span className="text-[#0F766E] font-semibold opacity-0 group-hover:opacity-100 transition-opacity">Prescriptions →</span>
-            </div>
-          </div>
-
-          {/* 5. Follow-ups */}
-          <div onClick={() => setActiveTab("overview")} className="p-3.5 bg-white border border-[#D0E5E1] hover:border-[#0F766E] hover:shadow-[0_4px_16px_rgba(15,118,110,0.08)] transition-all cursor-pointer group flex flex-col justify-between col-span-2 sm:col-span-1">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono tracking-wider text-[#6E685F] uppercase font-bold">
-                Follow-ups
-              </span>
-              <div className="w-6 h-6 bg-[#E4F1EE] text-[#0F766E] group-hover:bg-[#0F766E] group-hover:text-white transition-colors flex items-center justify-center">
-                <Calendar className="w-3.5 h-3.5"/>
-              </div>
-            </div>
-            <div className="my-2">
-              <span className="text-2xl sm:text-3xl font-editorial-serif font-bold text-[#191817] group-hover:text-[#0F766E] transition-colors block">
-                {upcomingFollowUps.length}
-              </span>
-            </div>
-            <div className="text-[10px] text-[#7A746B] flex items-center justify-between border-t border-[#D0E5E1]/60 pt-1.5">
-              <span>{upcomingFollowUps.length > 0 ? `Next: ${upcomingFollowUps[0].date}` : "None scheduled"}</span>
-              <span className="text-[#0F766E] font-semibold opacity-0 group-hover:opacity-100 transition-opacity">Schedule →</span>
+              <span>All Types &amp; Uploads</span>
+              <span className="text-[#0F766E] font-semibold opacity-0 group-hover:opacity-100 transition-opacity">Explore →</span>
             </div>
           </div>
         </div>
@@ -710,17 +490,13 @@ export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, o
         </div>)}
 
       {/* ========================================================================= */}
-      {/* 2. TAB NAVIGATION SWITCHER (ARCHITECTURAL SEGMENTED CONTROL)              */}
+      {/* 2. TAB NAVIGATION SWITCHER (3 CORE SECTIONS ONLY)                         */}
       {/* ========================================================================= */}
       <div className="w-full flex bg-white border border-[#D0E5E1] p-1.5 gap-1.5 overflow-x-auto scrollbar-thin shadow-2xs">
         {[
-            { id: "overview", label: "Overview", icon: Activity, count: null },
-            { id: "unified", label: "Health Records", icon: FileText, count: allUnifiedRecords.length },
             { id: "labs", label: "Laboratory Reports", icon: FlaskConical, count: labReports.length },
             { id: "doctors", label: "Doctor Encounters", icon: Stethoscope, count: doctorReports.length },
-            { id: "timeline", label: "Medical Timeline", icon: Clock, count: null },
-            { id: "health-status", label: "Vitals & Trends", icon: TrendingUp, count: latestVitals ? 4 : 0 },
-            { id: "security", label: "Security & Profile", icon: ShieldCheck, count: null },
+            { id: "unified", label: "Health Records", icon: FileText, count: allUnifiedRecords.length },
         ].map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -737,311 +513,7 @@ export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, o
       </div>
 
       {/* ========================================================================= */}
-      {/* TAB 1: PATIENT OVERVIEW                                                   */}
-      {/* ========================================================================= */}
-      {activeTab === "overview" && (<div className="space-y-4 animate-fadeIn">
-          {/* A. Longitudinal Vitals Intelligence Bar */}
-          <div className="bg-white border border-[#D0E5E1] p-5 shadow-[0_4px_20px_rgba(15,118,110,0.04)] space-y-3.5">
-            <div className="flex items-center justify-between pb-2.5 border-b border-[#D0E5E1]">
-              <div className="flex items-center gap-2">
-                <div className="w-5 h-5 bg-[#E4F1EE] text-[#0F766E] flex items-center justify-center">
-                  <TrendingUp className="w-3.5 h-3.5"/>
-                </div>
-                <h2 className="font-editorial-serif font-bold text-sm text-[#191817]">
-                  Clinical Vitals &amp; Physiological Parameters
-                </h2>
-                <span className="text-[10px] font-mono text-[#0F766E] bg-[#E4F1EE] px-2 py-0.5 border border-[#0F766E]/20">
-                  Auto-Synchronized
-                </span>
-              </div>
-              <button type="button" onClick={() => setActiveTab("health-status")} className="text-xs font-semibold text-[#0F766E] hover:underline cursor-pointer flex items-center gap-1">
-                <span>Full Longitudinal Analysis</span>
-                <ChevronRight className="w-3.5 h-3.5"/>
-              </button>
-            </div>
-
-            {!latestVitals ? (<div className="p-8 bg-[#F8FBFA] border border-[#D0E5E1] text-center space-y-2">
-                <div className="w-10 h-10 mx-auto bg-[#E4F1EE] text-[#0F766E] flex items-center justify-center">
-                  <Activity className="w-5 h-5"/>
-                </div>
-                <div className="font-editorial-serif font-bold text-sm text-[#191817]">
-                  No Clinical Vitals Recorded Yet
-                </div>
-                <p className="text-xs text-[#7A746B] max-w-md mx-auto">
-                  Physiological observations (blood pressure, fasting blood glucose, lipid panel, and resting heart rate) will automatically populate and track trends here once documented by your healthcare provider.
-                </p>
-              </div>) : (<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                {/* BP Metric */}
-                {latestVitals.bp && (<div className="p-3.5 bg-[#F0F7F6]/70 border border-[#D0E5E1] hover:border-[#0F766E]/50 transition-all space-y-1.5">
-                    <div className="flex items-center justify-between text-[#5C574F]">
-                      <span className="font-semibold text-xs flex items-center gap-1.5 text-[#191817]">
-                        <Heart className="w-3.5 h-3.5 text-rose-600"/>
-                        <span>Blood Pressure</span>
-                      </span>
-                      <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2">
-                        {latestVitals.bp.status}
-                      </span>
-                    </div>
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-xl font-bold font-mono text-[#191817]">{latestVitals.bp.current}</span>
-                      <span className="text-[11px] font-mono text-[#7A746B]">{latestVitals.bp.unit}</span>
-                    </div>
-                    <div className="flex items-center justify-between text-[11px] text-[#7A746B]">
-                      <span>{latestVitals.bp.previous ? `Prior: ${latestVitals.bp.previous}` : "Baseline"}</span>
-                      <span className="text-emerald-700 font-semibold">{latestVitals.bp.delta}</span>
-                    </div>
-                  </div>)}
-
-                {/* Glucose Metric */}
-                {latestVitals.glucose && (<div className="p-3.5 bg-[#F0F7F6]/70 border border-[#D0E5E1] hover:border-[#0F766E]/50 transition-all space-y-1.5">
-                    <div className="flex items-center justify-between text-[#5C574F]">
-                      <span className="font-semibold text-xs flex items-center gap-1.5 text-[#191817]">
-                        <Droplet className="w-3.5 h-3.5 text-sky-600"/>
-                        <span>Fasting Blood Sugar</span>
-                      </span>
-                      <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2">
-                        {latestVitals.glucose.status}
-                      </span>
-                    </div>
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-xl font-bold font-mono text-[#191817]">{latestVitals.glucose.current}</span>
-                      <span className="text-[11px] font-mono text-[#7A746B]">{latestVitals.glucose.unit}</span>
-                    </div>
-                    <div className="flex items-center justify-between text-[11px] text-[#7A746B]">
-                      <span>{latestVitals.glucose.previous ? `Prior: ${latestVitals.glucose.previous}` : "Baseline"}</span>
-                      <span className="text-emerald-700 font-semibold">{latestVitals.glucose.delta}</span>
-                    </div>
-                  </div>)}
-
-                {/* Cholesterol Metric */}
-                {latestVitals.cholesterol && (<div className="p-3.5 bg-[#F0F7F6]/70 border border-[#D0E5E1] hover:border-[#0F766E]/50 transition-all space-y-1.5">
-                    <div className="flex items-center justify-between text-[#5C574F]">
-                      <span className="font-semibold text-xs flex items-center gap-1.5 text-[#191817]">
-                        <FlaskConical className="w-3.5 h-3.5 text-amber-600"/>
-                        <span>Total Serum Lipid</span>
-                      </span>
-                      <span className="text-[10px] font-bold text-amber-900 bg-amber-50 border border-amber-200 px-1.5 py-0.2">
-                        {latestVitals.cholesterol.status}
-                      </span>
-                    </div>
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-xl font-bold font-mono text-[#191817]">{latestVitals.cholesterol.current}</span>
-                      <span className="text-[11px] font-mono text-[#7A746B]">{latestVitals.cholesterol.unit}</span>
-                    </div>
-                    <div className="flex items-center justify-between text-[11px] text-[#7A746B]">
-                      <span>{latestVitals.cholesterol.previous ? `Prior: ${latestVitals.cholesterol.previous}` : "Baseline"}</span>
-                      <span className="text-emerald-700 font-semibold">{latestVitals.cholesterol.delta}</span>
-                    </div>
-                  </div>)}
-
-                {/* Heart Rate Metric */}
-                {latestVitals.heartRate && (<div className="p-3.5 bg-[#F0F7F6]/70 border border-[#D0E5E1] hover:border-[#0F766E]/50 transition-all space-y-1.5">
-                    <div className="flex items-center justify-between text-[#5C574F]">
-                      <span className="font-semibold text-xs flex items-center gap-1.5 text-[#191817]">
-                        <Activity className="w-3.5 h-3.5 text-emerald-600"/>
-                        <span>Resting Heart Rate</span>
-                      </span>
-                      <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2">
-                        {latestVitals.heartRate.status}
-                      </span>
-                    </div>
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-xl font-bold font-mono text-[#191817]">{latestVitals.heartRate.current}</span>
-                      <span className="text-[11px] font-mono text-[#7A746B]">{latestVitals.heartRate.unit}</span>
-                    </div>
-                    <div className="flex items-center justify-between text-[11px] text-[#7A746B]">
-                      <span>{latestVitals.heartRate.previous ? `Prior: ${latestVitals.heartRate.previous}` : "Baseline"}</span>
-                      <span className="text-emerald-700 font-semibold">Optimal</span>
-                    </div>
-                  </div>)}
-              </div>)}
-          </div>
-
-          {/* B. Two-Column Split: Recent Records & Action Items */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {/* Left Column: Recent Clinical Records */}
-            <div className="p-5 bg-white border border-[#D0E5E1] space-y-4 shadow-[0_4px_20px_rgba(15,118,110,0.04)]">
-              <div className="flex items-center justify-between pb-3 border-b border-[#D0E5E1]">
-                <div className="flex items-center gap-2">
-                  <div className="w-5 h-5 bg-[#E4F1EE] text-[#0F766E] flex items-center justify-center">
-                    <FileText className="w-3.5 h-3.5"/>
-                  </div>
-                  <div>
-                    <h3 className="font-editorial-serif font-bold text-sm text-[#191817]">
-                      Recent Clinical Records
-                    </h3>
-                    <p className="text-[10px] text-[#7A746B]">Verified encounters, prescriptions, and lab tests</p>
-                  </div>
-                </div>
-                <button type="button" onClick={() => setActiveTab("unified")} className="text-xs font-semibold text-[#0F766E] hover:underline cursor-pointer flex items-center gap-1">
-                  <span>All Records ({allUnifiedRecords.length})</span>
-                  <ArrowRight className="w-3 h-3"/>
-                </button>
-              </div>
-
-              {allUnifiedRecords.length === 0 ? (<div className="p-8 bg-[#F8FBFA] border border-dashed border-[#D0E5E1] text-center space-y-2">
-                  <FileText className="w-8 h-8 text-[#B6D6D0] mx-auto"/>
-                  <p className="font-editorial-serif font-bold text-sm text-[#191817]">No Clinical Records Available</p>
-                  <p className="text-xs text-[#7A746B] max-w-sm mx-auto">
-                    Consultation notes, prescriptions, and diagnostic reports uploaded by healthcare providers will appear here.
-                  </p>
-                  <button type="button" onClick={onOpenUpload} className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0F766E] text-white text-xs font-semibold hover:bg-[#0D655E] transition-colors cursor-pointer">
-                    <Upload className="w-3.5 h-3.5"/>
-                    Upload Personal Health Document
-                  </button>
-                </div>) : (<div className="space-y-3">
-                  {allUnifiedRecords.slice(0, 3).map((rec, idx) => {
-                    const meta = getCategoryMeta(rec.category);
-                    const MetaIcon = meta.icon;
-                    return (<div key={idx} onClick={() => setActiveDetailRecord(rec)} className="p-4 bg-white border border-[#D0E5E1] border-l-4 border-l-[#0F766E] hover:border-[#0F766E] hover:shadow-[0_4px_16px_rgba(15,118,110,0.06)] cursor-pointer transition-all space-y-2 group">
-                        <div className="flex items-center justify-between flex-wrap gap-2">
-                          <div className="flex items-center gap-2">
-                            <span className={`text-[10px] font-mono font-bold px-2 py-0.5 border ${meta.color} inline-flex items-center gap-1`}>
-                              <MetaIcon className="w-3 h-3"/>
-                              {meta.label}
-                            </span>
-                            <span className="font-bold text-xs text-[#191817] group-hover:text-[#0F766E] transition-colors">
-                              {rec.title}
-                            </span>
-                          </div>
-                          <span className="text-[10px] font-mono bg-[#F0F7F6] px-2 py-0.5 border border-[#D0E5E1] text-[#5C574F] flex items-center gap-1">
-                            <Calendar className="w-2.5 h-2.5 text-[#7A746B]"/>
-                            {rec.date}
-                          </span>
-                        </div>
-
-                        <p className="text-[11px] text-[#5C574F] line-clamp-2 leading-relaxed">
-                          {rec.summary}
-                        </p>
-
-                        <div className="flex items-center justify-between text-[10px] text-[#7A746B] pt-2 border-t border-[#D0E5E1]/60">
-                          <span>Submitted by: <strong className="text-[#191817]">{rec.submittedBy}</strong> • {rec.provider}</span>
-                          <span className="text-[#0F766E] font-semibold group-hover:underline inline-flex items-center gap-0.5">
-                            Inspect Record <ChevronRight className="w-3 h-3"/>
-                          </span>
-                        </div>
-                      </div>);
-                })}
-                </div>)}
-            </div>
-
-            {/* Right Column: Upcoming Follow-ups & Active Prescriptions */}
-            <div className="p-5 bg-white border border-[#D0E5E1] space-y-4 shadow-[0_4px_20px_rgba(15,118,110,0.04)]">
-              <div className="flex items-center justify-between pb-3 border-b border-[#D0E5E1]">
-                <div className="flex items-center gap-2">
-                  <div className="w-5 h-5 bg-[#E4F1EE] text-[#0F766E] flex items-center justify-center">
-                    <Calendar className="w-3.5 h-3.5"/>
-                  </div>
-                  <div>
-                    <h3 className="font-editorial-serif font-bold text-sm text-[#191817]">
-                      Upcoming Follow-ups &amp; Care Regimens
-                    </h3>
-                    <p className="text-[10px] text-[#7A746B]">Scheduled clinical visits &amp; active therapy</p>
-                  </div>
-                </div>
-                <span className="text-[10px] font-mono text-emerald-800 bg-emerald-50 px-2 py-0.5 border border-emerald-200 font-bold">
-                  Active Care Plan
-                </span>
-              </div>
-
-              <div className="space-y-3">
-                {/* Scheduled Follow-up Card */}
-                {upcomingFollowUps.length === 0 ? (<div className="p-4 bg-[#F8FBFA] border border-[#D0E5E1] flex items-center gap-3">
-                    <div className="w-9 h-9 bg-white border border-[#D0E5E1] text-[#7A746B] flex items-center justify-center shrink-0">
-                      <Calendar className="w-4 h-4"/>
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold text-[#191817]">No Scheduled Follow-ups</div>
-                      <div className="text-[11px] text-[#7A746B]">You currently have no pending follow-up consultations scheduled.</div>
-                    </div>
-                  </div>) : (upcomingFollowUps.map((fu, idx) => (<div key={idx} className="p-4 bg-[#F8FBFA] border border-[#D0E5E1] flex items-start gap-3.5">
-                      <div className="w-10 h-10 bg-white border border-[#0F766E]/30 text-[#0F766E] flex flex-col items-center justify-center shrink-0 shadow-2xs">
-                        <span className="text-[8px] font-mono uppercase font-bold text-[#7A746B]">{fu.month}</span>
-                        <span className="text-sm font-bold font-mono text-[#0F766E] leading-none">{fu.day}</span>
-                      </div>
-                      <div className="flex-1 min-w-0 space-y-1">
-                        <div className="flex items-center justify-between flex-wrap gap-1">
-                          <span className="font-bold text-xs text-[#191817]">{fu.title}</span>
-                          <span className="text-[10px] font-mono bg-white px-2 py-0.5 border border-[#D0E5E1] text-[#0F766E] font-semibold">
-                            {fu.time}
-                          </span>
-                        </div>
-                        <div className="text-[11px] text-[#5C574F]">
-                          Consultant: <strong className="text-[#191817]">{fu.physician}</strong> ({fu.dept})
-                        </div>
-                        <div className="text-[10px] text-[#7A746B] flex items-center gap-1">
-                          <Hospital className="w-3 h-3 text-[#7A746B]"/>
-                          <span>Facility: {fu.facility}</span>
-                        </div>
-                      </div>
-                    </div>)))}
-
-                {/* Active Medication Regimen Card */}
-                {currentPrescriptions.length === 0 ? (<div className="p-4 bg-[#F8FBFA] border border-[#D0E5E1] flex items-center justify-between">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 bg-white border border-[#D0E5E1] text-[#7A746B] flex items-center justify-center shrink-0">
-                        <Pill className="w-4 h-4"/>
-                      </div>
-                      <div>
-                        <div className="font-bold text-xs text-[#191817]">No Active Prescriptions</div>
-                        <div className="text-[10px] text-[#7A746B]">No active medication regimen is currently prescribed.</div>
-                      </div>
-                    </div>
-                    <button type="button" onClick={() => onNavigateRoute("prescriptions")} className="text-xs font-semibold text-[#0F766E] hover:underline cursor-pointer">
-                      View History →
-                    </button>
-                  </div>) : (<div className="p-4 bg-[#F0F7F6] border border-[#0F766E]/30 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-xs text-[#191817] flex items-center gap-1.5">
-                        <Pill className="w-3.5 h-3.5 text-[#0F766E]"/>
-                        <span>Active Prescription Regimen</span>
-                      </span>
-                      <span className="text-[10px] font-semibold bg-emerald-50 text-emerald-800 px-2 py-0.5 border border-emerald-200 uppercase tracking-wide flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"/>
-                        Ongoing
-                      </span>
-                    </div>
-                    {currentPrescriptions.slice(0, 2).map((rx, idx) => (<div key={idx} className="bg-white p-3 border border-[#D0E5E1] space-y-1">
-                        <div className="text-xs font-bold text-[#191817] flex items-center justify-between">
-                          <span>{rx.name} {rx.dosage}</span>
-                          <span className="text-[10px] font-mono font-bold text-[#0F766E]">{rx.route || "Oral"}</span>
-                        </div>
-                        <div className="text-[11px] text-[#5C574F]">
-                          Schedule: <strong>{rx.frequency}</strong>
-                        </div>
-                        <div className="text-[10px] text-[#7A746B] pt-1 border-t border-[#D0E5E1]/60 flex items-center justify-between">
-                          <span>Prescribed by {rx.prescriber}</span>
-                          <button type="button" onClick={() => onNavigateRoute("prescriptions")} className="text-[#0F766E] font-semibold hover:underline cursor-pointer">
-                            Refill / Rx Details →
-                          </button>
-                        </div>
-                      </div>))}
-                  </div>)}
-
-                {/* ABDM Consent Status Summary Card */}
-                <div className="p-3.5 bg-white border border-[#D0E5E1] flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 bg-[#E4F1EE] text-[#0F766E] flex items-center justify-center shrink-0">
-                      <ShieldCheck className="w-4 h-4"/>
-                    </div>
-                    <div>
-                      <div className="font-semibold text-xs text-[#191817]">ABDM Consent Management</div>
-                      <div className="text-[10px] text-[#7A746B]">
-                        {activeConsentCount > 0 ? `${activeConsentCount} active consent artifacts granted` : "Strict patient-mediated data access"}
-                      </div>
-                    </div>
-                  </div>
-                  <button type="button" onClick={() => onNavigateRoute("consents")} className="px-2.5 py-1 text-xs font-semibold text-[#0F766E] hover:bg-[#F0F7F6] border border-[#0F766E]/30 transition-colors cursor-pointer">
-                    Manage Consents →
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>)}
-
-      {/* ========================================================================= */}
-      {/* TAB 2: UNIFIED MEDICAL RECORDS                                            */}
+      {/* SECTION 3: HEALTH RECORDS (WITH UPLOAD ANY OTHER REPORT)                  */}
       {/* ========================================================================= */}
       {activeTab === "unified" && (<div className="p-5 bg-white border border-[#D0E5E1] space-y-4 animate-fadeIn shadow-[0_4px_20px_rgba(15,118,110,0.04)]">
           {/* Header Title & Subtitle */}
@@ -1060,7 +532,7 @@ export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, o
               </span>
               <button type="button" onClick={onOpenUpload} className="px-3 py-1 bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer flex items-center gap-1.5">
                 <Upload className="w-3 h-3"/>
-                <span>Upload</span>
+                <span>Upload Report</span>
               </button>
             </div>
           </div>
@@ -1081,6 +553,8 @@ export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, o
                 { id: "Encounter", label: "Consults" },
                 { id: "MedicationRequest", label: "Rx" },
                 { id: "MedicationDispense", label: "Dispense" },
+                { id: "DocumentReference", label: "Other Reports" },
+                { id: "Immunization", label: "Immunizations" },
             ].map((chip) => (<button key={chip.id} type="button" onClick={() => setSelectedCategory(chip.id)} className={`px-2.5 py-1 text-[11px] font-semibold cursor-pointer transition-all border ${selectedCategory === chip.id
                     ? "bg-[#0F766E] text-white border-[#0F766E]"
                     : "bg-white text-[#5C574F] border-[#D0E5E1] hover:bg-[#E4F1EE]"}`}>
@@ -1097,10 +571,20 @@ export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, o
 
           {/* Records List Table / Cards */}
           <div className="space-y-3">
-            {filteredRecords.length === 0 ? (<div className="text-center py-12 text-[#7A746B] space-y-2 bg-[#F8FBFA] border border-[#D0E5E1]">
+            {filteredRecords.length === 0 ? (<div className="text-center py-12 text-[#7A746B] space-y-2.5 bg-[#F8FBFA] border border-[#D0E5E1]">
                 <FileText className="w-9 h-9 mx-auto text-[#B6D6D0]"/>
-                <p className="font-semibold text-xs text-[#191817]">No medical records match your criteria.</p>
-                <p className="text-[11px] text-[#7A746B]">Try clearing filters or search terms.</p>
+                <p className="font-semibold text-xs text-[#191817]">
+                  {allUnifiedRecords.length === 0 ? "No medical records on file yet." : "No medical records match your criteria."}
+                </p>
+                <p className="text-[11px] text-[#7A746B]">
+                  {allUnifiedRecords.length === 0
+                    ? "Upload any external diagnostic report, discharge summary, or medical document to your health vault."
+                    : "Try clearing filters or search terms."}
+                </p>
+                <button type="button" onClick={onOpenUpload} className="mt-1 inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs font-semibold transition-colors cursor-pointer">
+                  <Upload className="w-3.5 h-3.5"/>
+                  <span>Upload Medical Report</span>
+                </button>
               </div>) : (filteredRecords.map((rec) => {
                 const meta = getCategoryMeta(rec.category);
                 const MetaIcon = meta.icon;
@@ -1304,6 +788,17 @@ export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, o
                       </p>
                     </div>)}
 
+                  {Array.isArray(report.clinicalData?.prescribedMedicines) && report.clinicalData.prescribedMedicines.length > 0 && (<div className="p-4 bg-[#F0F7F6] border border-[#D0E5E1] space-y-2 text-xs">
+                      <span className="text-[10px] text-[#0F766E] uppercase font-mono font-bold block">
+                        Consultation Prescribed Medicines
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {report.clinicalData.prescribedMedicines.map((med, mIdx) => (<span key={mIdx} className="px-2.5 py-1 bg-white border border-[#D0E5E1] text-[11px] text-[#191817] font-medium">
+                            <strong>{med.name}</strong>{med.dosage ? ` • ${med.dosage}` : ""}{med.frequency ? ` (${med.frequency})` : ""}
+                          </span>))}
+                      </div>
+                    </div>)}
+
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between text-[11px] text-[#5C574F] pt-2 border-t border-[#D0E5E1] gap-2">
                     <span>Status: <strong className="text-[#191817] uppercase font-mono">{report.status}</strong></span>
                     <button type="button" onClick={() => setActiveDetailRecord(report)} className="text-[#0F766E] font-semibold hover:underline inline-flex items-center gap-1 cursor-pointer">
@@ -1311,290 +806,6 @@ export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, o
                     </button>
                   </div>
                 </div>)))}
-          </div>
-        </div>)}
-
-      {/* ========================================================================= */}
-      {/* TAB 5: CHRONOLOGICAL HEALTH TIMELINE                                      */}
-      {/* ========================================================================= */}
-      {activeTab === "timeline" && (<div className="p-5 bg-white border border-[#D0E5E1] space-y-5 animate-fadeIn shadow-[0_4px_20px_rgba(26,25,24,0.04)]">
-          <div className="pb-3 border-b border-[#D0E5E1]">
-            <h2 className="text-base font-editorial-serif font-bold text-[#191817]">
-              Longitudinal Chronological Health Timeline
-            </h2>
-            <p className="text-xs text-[#64748B]">
-              Chronological view of laboratory evaluations, clinical encounters, prescriptions, and pharmacy fulfillments.
-            </p>
-          </div>
-
-          {allUnifiedRecords.length === 0 ? (<div className="text-center py-12 text-[#64748B] space-y-2 bg-[#F8FBFA] border border-[#D0E5E1]">
-              <Clock className="w-8 h-8 mx-auto text-[#94A3B8]"/>
-              <p className="font-medium text-xs text-[#0F172A]">No events recorded on your timeline yet.</p>
-              <p className="text-xs text-[#64748B]">
-                Hospital visits, lab evaluations, and prescriptions will appear here.
-              </p>
-            </div>) : (<div className="relative pl-7 space-y-5 before:absolute before:left-3 before:top-2 before:bottom-2 before:w-[2px] before:bg-[#D0E5E1]">
-              {allUnifiedRecords.map((item, idx) => {
-                    const meta = getCategoryMeta(item.category);
-                    const MetaIcon = meta.icon;
-                    return (<div key={idx} className="relative space-y-1 group">
-                    {/* Timeline Dot Marker */}
-                    <div className="absolute -left-7 top-2.5 w-4 h-4 bg-white border-2 border-[#0F766E] group-hover:scale-110 group-hover:bg-[#0F766E] transition-all shadow-xs"/>
-
-                    <div className="p-4 bg-white border border-[#D0E5E1] hover:border-[#0F766E] hover:shadow-[0_4px_16px_rgba(15,118,110,0.06)] transition-all space-y-2">
-                      <div className="flex items-center justify-between flex-wrap gap-2">
-                        <div className="flex items-center gap-2">
-                          <span className={`text-[10px] font-mono font-bold px-2 py-0.5 border ${meta.color} inline-flex items-center gap-1`}>
-                            <MetaIcon className="w-3 h-3"/>
-                            {meta.label}
-                          </span>
-                          <span className="font-bold text-xs text-[#191817] group-hover:text-[#0F766E] transition-colors">
-                            {item.title}
-                          </span>
-                        </div>
-                        <span className="text-[10px] font-mono text-[#5C574F] font-bold bg-[#F0F7F6] px-2 py-0.5 border border-[#D0E5E1]">
-                          {item.date} • {item.time}
-                        </span>
-                      </div>
-
-                      <p className="text-xs text-[#5C574F] leading-relaxed">{item.summary}</p>
-
-                      <div className="text-[10px] text-[#7A746B] pt-2 border-t border-[#D0E5E1]/60 flex items-center justify-between">
-                        <span>Source Provider: <strong className="text-[#191817]">{item.provider}</strong> ({item.submittedBy})</span>
-                        <button type="button" onClick={() => setActiveDetailRecord(item)} className="text-[#0F766E] font-semibold hover:underline cursor-pointer flex items-center gap-0.5">
-                          <span>Full Record Details</span>
-                          <ChevronRight className="w-3 h-3"/>
-                        </button>
-                      </div>
-                    </div>
-                  </div>);
-                })}
-            </div>)}
-        </div>)}
-
-      {/* ========================================================================= */}
-      {/* TAB 6: HEALTH STATUS OVERVIEW & OBSERVATION CHARTS                         */}
-      {/* ========================================================================= */}
-      {activeTab === "health-status" && (<div className="p-5 bg-white border border-[#D0E5E1] space-y-5 animate-fadeIn shadow-[0_4px_20px_rgba(26,25,24,0.04)]">
-          <div className="pb-3 border-b border-[#D0E5E1]">
-            <h2 className="text-base font-editorial-serif font-bold text-[#191817]">
-              Health Status Analytics &amp; Longitudinal Observations
-            </h2>
-            <p className="text-[11px] text-[#5C574F]">
-              Measurable observations comparison, active diagnoses, and current medical therapy.
-            </p>
-          </div>
-
-          {/* Measurable Observations Comparison Cards */}
-          {!latestVitals ? (<div className="p-8 bg-[#F8FBFA] border border-[#D0E5E1] text-center space-y-2">
-              <TrendingUp className="w-8 h-8 text-[#0F766E] mx-auto"/>
-              <div className="font-editorial-serif font-bold text-sm text-[#191817]">
-                No Longitudinal Observations Recorded
-              </div>
-              <p className="text-xs text-[#7A746B] max-w-md mx-auto">
-                Blood pressure, fasting glucose, lipid profiles, and heart rate observations with comparative baselines will display here once recorded during your clinical appointments.
-              </p>
-            </div>) : (<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-              {/* BP Card */}
-              {latestVitals.bp && (<div className="p-4 bg-[#F8FBFA] border border-[#D0E5E1] space-y-2 hover:border-[#0F766E]/50 transition-all">
-                  <div className="flex items-center justify-between text-[#5C574F]">
-                    <span className="font-semibold text-xs flex items-center gap-1.5 text-[#191817]">
-                      <Heart className="w-3.5 h-3.5 text-rose-600"/>
-                      <span>Blood Pressure</span>
-                    </span>
-                    <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 uppercase">
-                      {latestVitals.bp.status}
-                    </span>
-                  </div>
-                  <div className="text-2xl font-bold font-mono text-[#191817]">
-                    {latestVitals.bp.current} <span className="text-xs font-normal text-[#7A746B]">mmHg</span>
-                  </div>
-                  <div className="text-[11px] text-[#7A746B] flex items-center justify-between">
-                    <span>Baseline: {latestVitals.bp.previous || "Initial"}</span>
-                    <span className="text-emerald-700 font-semibold">{latestVitals.bp.delta}</span>
-                  </div>
-                </div>)}
-
-              {/* Fasting Glucose Card */}
-              {latestVitals.glucose && (<div className="p-4 bg-[#F8FBFA] border border-[#D0E5E1] space-y-2 hover:border-[#0F766E]/50 transition-all">
-                  <div className="flex items-center justify-between text-[#5C574F]">
-                    <span className="font-semibold text-xs flex items-center gap-1.5 text-[#191817]">
-                      <Droplet className="w-3.5 h-3.5 text-sky-600"/>
-                      <span>Fasting Glucose</span>
-                    </span>
-                    <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 uppercase">
-                      {latestVitals.glucose.status}
-                    </span>
-                  </div>
-                  <div className="text-2xl font-bold font-mono text-[#191817]">
-                    {latestVitals.glucose.current} <span className="text-xs font-normal text-[#7A746B]">mg/dL</span>
-                  </div>
-                  <div className="text-[11px] text-[#7A746B] flex items-center justify-between">
-                    <span>Baseline: {latestVitals.glucose.previous || "Initial"}</span>
-                    <span className="text-emerald-700 font-semibold">{latestVitals.glucose.delta}</span>
-                  </div>
-                </div>)}
-
-              {/* Total Cholesterol Card */}
-              {latestVitals.cholesterol && (<div className="p-4 bg-[#F8FBFA] border border-[#D0E5E1] space-y-2 hover:border-[#0F766E]/50 transition-all">
-                  <div className="flex items-center justify-between text-[#5C574F]">
-                    <span className="font-semibold text-xs flex items-center gap-1.5 text-[#191817]">
-                      <FlaskConical className="w-3.5 h-3.5 text-amber-600"/>
-                      <span>Total Cholesterol</span>
-                    </span>
-                    <span className="text-[10px] font-bold text-amber-900 bg-amber-50 border border-amber-200 px-1.5 py-0.2 uppercase">
-                      {latestVitals.cholesterol.status}
-                    </span>
-                  </div>
-                  <div className="text-2xl font-bold font-mono text-[#191817]">
-                    {latestVitals.cholesterol.current} <span className="text-xs font-normal text-[#7A746B]">mg/dL</span>
-                  </div>
-                  <div className="text-[11px] text-[#7A746B] flex items-center justify-between">
-                    <span>Baseline: {latestVitals.cholesterol.previous || "Initial"}</span>
-                    <span className="text-emerald-700 font-semibold">{latestVitals.cholesterol.delta}</span>
-                  </div>
-                </div>)}
-
-              {/* Resting Heart Rate */}
-              {latestVitals.heartRate && (<div className="p-4 bg-[#F8FBFA] border border-[#D0E5E1] space-y-2 hover:border-[#0F766E]/50 transition-all">
-                  <div className="flex items-center justify-between text-[#5C574F]">
-                    <span className="font-semibold text-xs flex items-center gap-1.5 text-[#191817]">
-                      <Activity className="w-3.5 h-3.5 text-emerald-600"/>
-                      <span>Heart Rate</span>
-                    </span>
-                    <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 uppercase">
-                      {latestVitals.heartRate.status}
-                    </span>
-                  </div>
-                  <div className="text-2xl font-bold font-mono text-[#191817]">
-                    {latestVitals.heartRate.current} <span className="text-xs font-normal text-[#7A746B]">bpm</span>
-                  </div>
-                  <div className="text-[11px] text-[#7A746B] flex items-center justify-between">
-                    <span>Baseline: {latestVitals.heartRate.previous || "Initial"}</span>
-                    <span className="text-emerald-700 font-semibold">{latestVitals.heartRate.delta}</span>
-                  </div>
-                </div>)}
-            </div>)}
-
-          {/* Active Diagnoses & Current Medication */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-            <div className="p-4 bg-white border border-[#D0E5E1] space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-[#D0E5E1]">
-                <span className="font-editorial-serif font-bold text-[#191817] text-xs">
-                  Active Clinical Conditions &amp; Diagnoses
-                </span>
-                <span className="text-[10px] font-mono text-[#0F766E] font-bold bg-[#E4F1EE] px-2 py-0.5 border border-[#0F766E]/20">
-                  {activeConditions.length} Diagnoses
-                </span>
-              </div>
-              {activeConditions.length === 0 ? (<div className="p-6 bg-[#F8FBFA] border border-dashed border-[#D0E5E1] text-center space-y-1">
-                  <p className="text-xs font-semibold text-[#191817]">No Active Conditions Documented</p>
-                  <p className="text-[11px] text-[#7A746B]">Clinical diagnoses confirmed by your physicians will appear here.</p>
-                </div>) : (<div className="space-y-2">
-                  {activeConditions.map((cond, i) => (<div key={i} className="p-3 bg-[#F8FBFA] border border-[#D0E5E1] flex items-center justify-between">
-                      <div>
-                        <div className="font-bold text-xs text-[#191817] flex items-center gap-1.5">
-                          <span>{cond.name}</span>
-                          {cond.icd && (<span className="text-[10px] font-mono text-[#7A746B] bg-white px-1.5 py-0.2 border border-[#D0E5E1]">
-                              ICD: {cond.icd}
-                            </span>)}
-                        </div>
-                        <div className="text-[10px] text-[#7A746B] mt-0.5">
-                          Diagnosed by {cond.physician} on {cond.diagnosedDate}
-                        </div>
-                      </div>
-                      <span className="text-[10px] bg-[#E4F1EE] text-[#0F766E] border border-[#0F766E]/25 font-mono font-bold px-2 py-0.5">
-                        ACTIVE
-                      </span>
-                    </div>))}
-                </div>)}
-            </div>
-
-            <div className="p-4 bg-white border border-[#D0E5E1] space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-[#D0E5E1]">
-                <span className="font-editorial-serif font-bold text-[#191817] text-xs">
-                  Current Active Prescriptions
-                </span>
-                <button type="button" onClick={() => onNavigateRoute("prescriptions")} className="text-xs font-semibold text-[#0F766E] hover:underline cursor-pointer">
-                  Manage Prescriptions →
-                </button>
-              </div>
-              {currentPrescriptions.length === 0 ? (<div className="p-6 bg-[#F8FBFA] border border-dashed border-[#D0E5E1] text-center space-y-1">
-                  <p className="text-xs font-semibold text-[#191817]">No Active Prescriptions</p>
-                  <p className="text-[11px] text-[#7A746B]">Active medication regimens will be tracked here upon issuance.</p>
-                </div>) : (<div className="space-y-2">
-                  {currentPrescriptions.map((rx, i) => (<div key={i} className="p-3 bg-[#F8FBFA] border border-[#D0E5E1] flex items-center justify-between">
-                      <div>
-                        <div className="font-bold text-xs text-[#191817]">{rx.name} {rx.dosage}</div>
-                        <div className="text-[10px] text-[#7A746B] mt-0.5">
-                          {rx.frequency} • {rx.duration} (Prescriber: {rx.prescriber})
-                        </div>
-                      </div>
-                      <span className="text-[10px] bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold px-2 py-0.5">
-                        ONGOING
-                      </span>
-                    </div>))}
-                </div>)}
-            </div>
-          </div>
-        </div>)}
-
-      {/* ========================================================================= */}
-      {/* TAB 7: ACCOUNT SECURITY & IDENTITY                                        */}
-      {/* ========================================================================= */}
-      {activeTab === "security" && (<div className="p-5 bg-white border border-[#D0E5E1] space-y-5 animate-fadeIn shadow-[0_4px_20px_rgba(26,25,24,0.04)]">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#D0E5E1]">
-            <div>
-              <h2 className="text-base font-editorial-serif font-bold text-[#191817]">
-                Account Security &amp; Identity Credentials
-              </h2>
-              <p className="text-[11px] text-[#5C574F]">
-                Permanent Patient ID, login providers, cryptographic credentials, and ABDM security governance.
-              </p>
-            </div>
-            <button type="button" onClick={() => setShowChangePasswordModal(true)} className="px-3.5 py-2 bg-[#0F766E] hover:bg-[#0D655E] text-white font-semibold text-xs flex items-center gap-1.5 cursor-pointer rounded-none shadow-2xs transition-colors shrink-0">
-              <KeyRound className="w-3.5 h-3.5"/>
-              <span>Change Password</span>
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-5 bg-[#F8FBFA] border border-[#D0E5E1] space-y-2">
-              <span className="text-[10px] font-mono font-bold text-[#7A746B] uppercase tracking-wider flex items-center gap-1">
-                <Lock className="w-3 h-3 text-[#0F766E]"/>
-                Permanent Patient ID (Cryptographic Identifier)
-              </span>
-              <div className="font-mono text-base font-bold text-[#0F766E] flex items-center justify-between pt-1">
-                <span>{currentPatientId}</span>
-                <button type="button" onClick={() => handleCopyPid(currentPatientId)} className="px-3 py-1 bg-white text-[#191817] text-xs font-semibold border border-[#B6D6D0] rounded-none cursor-pointer hover:bg-[#F0F7F6] shadow-2xs">
-                  {copiedPid ? "Copied" : "Copy"}
-                </button>
-              </div>
-              <p className="text-[11px] text-[#7A746B] pt-2 border-t border-[#D0E5E1]/60 leading-relaxed">
-                This permanent identifier anchors all cross-institutional records across Indian ABDM participating healthcare networks. It cannot be altered.
-              </p>
-            </div>
-
-            <div className="p-5 bg-[#F8FBFA] border border-[#D0E5E1] space-y-2">
-              <span className="text-[10px] font-mono font-bold text-[#7A746B] uppercase tracking-wider flex items-center gap-1">
-                <ShieldCheck className="w-3 h-3 text-[#0F766E]"/>
-                Authentication Method
-              </span>
-              <div className="font-bold text-[#191817] text-sm pt-1">
-                {user?.isGoogleLinked || user?.authProviders?.includes("google")
-                ? "Google OAuth & Password (Multi-Provider)"
-                : "Patient ID / Email & Password Authentication"}
-              </div>
-              {!user?.isGoogleLinked && (<button type="button" disabled={googleLinkLoading} onClick={handleLinkGoogle} className="mt-2 text-xs text-[#0F766E] hover:underline font-semibold cursor-pointer block">
-                  {googleLinkLoading ? "Linking Google..." : "+ Link Google Account for 1-Click Access"}
-                </button>)}
-              {googleLinkMsg && (<div className="mt-2 p-2 bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold">
-                  {googleLinkMsg}
-                </div>)}
-              <p className="text-[11px] text-[#7A746B] pt-2 border-t border-[#D0E5E1]/60 leading-relaxed">
-                Sessions protected via HTTP-only partitioned session tokens with strict expiration timeouts.
-              </p>
-            </div>
           </div>
         </div>)}
 
@@ -1637,62 +848,6 @@ export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, o
             </div>
           </div>
         </Dialog>)}
-
-      {/* ========================================================================= */}
-      {/* 4. CHANGE PASSWORD MODAL                                                  */}
-      {/* ========================================================================= */}
-      <Dialog isOpen={showChangePasswordModal} onClose={() => {
-            setShowChangePasswordModal(false);
-            setPasswordChangeError(null);
-            setPasswordChangeMsg(null);
-        }} title="Change Account Password" description="Verify your current credential and establish a new strong password." maxWidth="sm">
-        <form onSubmit={handleChangePassword} className="space-y-3.5 font-editorial-sans">
-          {passwordChangeMsg && (<div className="p-3 bg-emerald-50 border border-emerald-300 rounded-none text-xs text-emerald-900 flex items-center gap-2">
-              <Check className="w-4 h-4 text-emerald-600"/>
-              <span>{passwordChangeMsg}</span>
-            </div>)}
-
-          {passwordChangeError && (<div className="p-3 bg-red-50 border border-red-300 rounded-none text-xs text-red-900 flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-red-600"/>
-              <span>{passwordChangeError}</span>
-            </div>)}
-
-          <div>
-            <label className="ss-label">
-              Current Password <span className="text-red-600">*</span>
-            </label>
-            <input type="password" required value={currentPasswordVal} onChange={(e) => setCurrentPasswordVal(e.target.value)} placeholder="Current password" className="ss-input"/>
-          </div>
-
-          <div>
-            <label className="ss-label">
-              New Password <span className="text-red-600">*</span>
-            </label>
-            <div className="relative">
-              <input type={showChangePassword ? "text" : "password"} required minLength={8} value={newPasswordVal} onChange={(e) => setNewPasswordVal(e.target.value)} placeholder="New password" className="ss-input pr-8"/>
-              <button type="button" onClick={() => setShowChangePassword((p) => !p)} className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-[#64748B] hover:text-[#0F172A] cursor-pointer" aria-label="Toggle password visibility">
-                {showChangePassword ? <EyeOff className="w-3.5 h-3.5"/> : <Eye className="w-3.5 h-3.5"/>}
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <label className="ss-label">
-              Confirm New Password <span className="text-red-600">*</span>
-            </label>
-            <input type={showChangePassword ? "text" : "password"} required value={confirmNewPasswordVal} onChange={(e) => setConfirmNewPasswordVal(e.target.value)} placeholder="Confirm new password" className="ss-input"/>
-          </div>
-
-          <div className="flex gap-2 pt-2">
-            <Button type="button" variant="secondary" size="md" className="flex-1 rounded-none" onClick={() => setShowChangePasswordModal(false)}>
-              Cancel
-            </Button>
-            <Button type="submit" variant="primary" size="md" className="flex-1 rounded-none" isLoading={passwordChangeLoading}>
-              Update Password
-            </Button>
-          </div>
-        </form>
-      </Dialog>
     </div>);
 };
 export default DashboardView;

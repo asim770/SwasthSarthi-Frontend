@@ -639,3 +639,12 @@ export async function dispenseMedicationDirect(data) {
         body: JSON.stringify(data),
     });
 }
+/**
+ * Patient / Authorized Clinician: Create & persist a health record
+ */
+export async function createHealthRecord(data) {
+    return apiRequest("/records", {
+        method: "POST",
+        body: JSON.stringify(data),
+    });
+}

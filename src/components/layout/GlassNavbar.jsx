@@ -239,6 +239,12 @@ export const GlassNavbar = ({ currentRoute, onNavigate, healthData: _healthData,
             })
                 .filter(Boolean);
         }
+        if (!role || role === "patient") {
+            const patientOrder = ["landing", "dashboard", "consents", "prescriptions"];
+            return patientOrder
+                .map((id) => baseItems.find((b) => b.id === id))
+                .filter(Boolean);
+        }
         return baseItems;
     };
     const navItems = getNavItemsForRole(user?.role);

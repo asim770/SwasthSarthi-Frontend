@@ -1,16 +1,20 @@
 import React, { useState, useRef } from "react";
 import { Dialog } from "../ui/Dialog";
 import { Button } from "../ui/Button";
-import { UploadCloud, FileText, CheckCircle2, X, } from "lucide-react";
+import { UploadCloud, FileText, CheckCircle2, X, AlertCircle } from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
+import { createHealthRecord } from "../../api/client";
 export const UploadRecordModal = ({ isOpen, onClose, onSuccess, }) => {
+    const { user } = useAuth();
     const [selectedFile, setSelectedFile] = useState(null);
     const [title, setTitle] = useState("");
-    const [resourceType, setResourceType] = useState("DiagnosticReport");
+    const [resourceType, setResourceType] = useState("DocumentReference");
     const [provider, setProvider] = useState("");
     const [doctor, setDoctor] = useState("");
     const [recordDate, setRecordDate] = useState(new Date().toISOString().split("T")[0]);
     const [summary, setSummary] = useState("");
     const [errors, setErrors] = useState({});
+    const [submitError, setSubmitError] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitted, setSubmitted] = useState(false);
     const fileInputRef = useRef(null);
@@ -57,6 +61,9 @@ export const UploadRecordModal = ({ isOpen, onClose, onSuccess, }) => {
         if (!title.trim()) {
             nextErrors.title = "This field is required.";
         }
+        else if (title.trim().length < 3) {
+            nextErrors.title = "Title must be at least 3 characters.";
+        }
         if (!provider.trim()) {
             nextErrors.provider = "This field is required.";
         }
@@ -69,21 +76,54 @@ export const UploadRecordModal = ({ isOpen, onClose, onSuccess, }) => {
         setErrors(nextErrors);
         return Object.keys(nextErrors).length === 0;
     };
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         if (!validate())
             return;
         setIsSubmitting(true);
-        setTimeout(() => {
+        setSubmitError(null);
+        const targetPatientId = user?.patientId || user?.id;
+        if (!targetPatientId) {
+            setIsSubmitting(false);
+            setSubmitError("Unable to resolve your Patient ID. Please sign in again.");
+            return;
+        }
+        const trimmedTitle = title.trim();
+        const trimmedProvider = provider.trim();
+        const trimmedDoctor = doctor.trim();
+        const trimmedSummary = summary.trim() || "Patient-uploaded medical report.";
+        const finalDate = recordDate || new Date().toISOString().split("T")[0];
+        const clinicalData = {};
+        if (trimmedDoctor) {
+            clinicalData.doctorName = trimmedDoctor;
+        }
+        if (selectedFile) {
+            clinicalData.uploadedFile = {
+                name: selectedFile.name,
+                size: selectedFile.size,
+                type: selectedFile.type || "application/octet-stream",
+            };
+        }
+        try {
+            await createHealthRecord({
+                patientId: targetPatientId,
+                title: trimmedTitle,
+                resourceType,
+                date: finalDate,
+                providerFacility: trimmedProvider,
+                summary: trimmedSummary,
+                clinicalData,
+            });
             setIsSubmitting(false);
             setSubmitted(true);
+            window.dispatchEvent(new CustomEvent("swaasthsaarthi-record-uploaded"));
             setTimeout(() => {
                 onSuccess({
-                    title: title.trim(),
+                    title: trimmedTitle,
                     resourceType,
-                    provider: provider.trim(),
-                    doctor: doctor.trim() || "Attending Physician",
-                    summary: summary.trim() || "Clinical document added to patient health timeline.",
+                    provider: trimmedProvider,
+                    doctor: trimmedDoctor || "Self-Reported / Patient Upload",
+                    summary: trimmedSummary,
                 });
                 setSubmitted(false);
                 setSelectedFile(null);
@@ -92,9 +132,14 @@ export const UploadRecordModal = ({ isOpen, onClose, onSuccess, }) => {
                 setDoctor("");
                 setSummary("");
                 setErrors({});
+                setSubmitError(null);
                 onClose();
             }, 650);
-        }, 400);
+        }
+        catch (err) {
+            setIsSubmitting(false);
+            setSubmitError(err instanceof Error ? err.message : "Failed to upload health record.");
+        }
     };
     return (<Dialog isOpen={isOpen} onClose={onClose} title="Upload Health Record" description="Add a diagnostic report, consultation summary, or immunization document." maxWidth="lg" footer={<>
           <Button type="button" variant="secondary" size="md" onClick={onClose} disabled={isSubmitting}>
@@ -115,6 +160,10 @@ export const UploadRecordModal = ({ isOpen, onClose, onSuccess, }) => {
             The document has been added to your health timeline.
           </p>
         </div>) : (<form onSubmit={handleSubmit} noValidate className="space-y-4">
+          {submitError && (<div role="alert" className="p-3 bg-red-50 border border-red-200 text-xs text-red-800 flex items-center gap-2 rounded-[2px]">
+              <AlertCircle className="w-4 h-4 text-red-600 shrink-0"/>
+              <span>{submitError}</span>
+            </div>)}
           {/* File Upload Dropzone */}
           <input ref={fileInputRef} type="file" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx" onChange={handleFileChange} className="hidden"/>
 
@@ -165,6 +214,7 @@ export const UploadRecordModal = ({ isOpen, onClose, onSuccess, }) => {
                 Record Type <span className="text-red-600">*</span>
               </label>
               <select id="upload-record-type" value={resourceType} onChange={(e) => setResourceType(e.target.value)} className="ss-select cursor-pointer">
+                <option value="DocumentReference">Other Medical Report / Document</option>
                 <option value="DiagnosticReport">Laboratory &amp; Diagnostic Report</option>
                 <option value="Encounter">Consultation / Encounter</option>
                 <option value="Immunization">Vaccination &amp; Immunization</option>
