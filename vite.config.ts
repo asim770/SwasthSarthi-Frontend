@@ -13,7 +13,7 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       '/api': {
-        target: 'https://swasthsarthi-backend.onrender.com',
+        target: process.env.VITE_DEV_API_TARGET || 'http://localhost:4000',
         changeOrigin: true,
         secure: false,
       },
