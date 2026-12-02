@@ -1,0 +1,12 @@
+import { House, LayoutDashboard, FileText, ShieldCheck, Pill, FlaskConical, Clock, Bell, Settings, } from "lucide-react";
+export const NAV_ITEMS = [
+    { id: "landing", label: "Home", icon: House, tooltip: "SwaasthSaarthi Home" },
+    { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, tooltip: "Patient Portal Dashboard" },
+    { id: "records", label: "Records", icon: FileText, tooltip: "Health Records" },
+    { id: "consents", label: "Consent", icon: ShieldCheck, tooltip: "Consent Management" },
+    { id: "prescriptions", label: "Rx", icon: Pill, tooltip: "Prescriptions (Rx)" },
+    { id: "labs", label: "Labs", icon: FlaskConical, tooltip: "Laboratory Reports" },
+    { id: "access", label: "History", icon: Clock, tooltip: "Access History" },
+    { id: "notifications", label: "Alerts", icon: Bell, tooltip: "Notifications & Alerts" },
+    { id: "settings", label: "Settings", icon: Settings, tooltip: "Settings & Administration" },
+];
