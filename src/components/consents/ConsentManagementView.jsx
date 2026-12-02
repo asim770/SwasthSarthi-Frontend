@@ -13,7 +13,6 @@ const ALL_HI_TYPES = [
     { id: "DiagnosticReport", label: "Diagnostic Reports (Lab & Pathology)" },
     { id: "Observation", label: "Clinical Observations & Vitals" },
     { id: "MedicationRequest", label: "Medication Requests & Prescriptions" },
-    { id: "MedicationDispense", label: "Pharmacy Dispensation History" },
     { id: "Encounter", label: "Clinical Encounters & Doctor Notes" },
     { id: "Immunization", label: "Vaccination & Immunization Records" },
     { id: "DocumentReference", label: "Clinical Document References" },

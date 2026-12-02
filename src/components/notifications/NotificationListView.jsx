@@ -119,7 +119,6 @@ export function NotificationListView({ onNavigate }) {
             case "LAB_REPORT":
                 return <FlaskConical className="w-4 h-4 text-cyan-600"/>;
             case "PRESCRIPTION":
-            case "PHARMACY_DISPENSE":
                 return <Pill className="w-4 h-4 text-emerald-600"/>;
             case "ONBOARDING":
                 return <Building className="w-4 h-4 text-blue-600"/>;
@@ -136,7 +135,7 @@ export function NotificationListView({ onNavigate }) {
             return true;
         if (selectedCategory === "RECORD_ACCESS" && (n.category === "CLINICAL_ACCESS" || n.category === "RECORD_ACCESS"))
             return true;
-        if (selectedCategory === "PRESCRIPTION" && (n.category === "PHARMACY_DISPENSE" || n.category === "PRESCRIPTION"))
+        if (selectedCategory === "PRESCRIPTION" && n.category === "PRESCRIPTION")
             return true;
         return false;
     });

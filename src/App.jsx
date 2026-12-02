@@ -5,7 +5,6 @@ import { PlaceholderView } from "./components/views/PlaceholderView";
 import { ConsentManagementView } from "./components/consents/ConsentManagementView";
 import { PatientTimelineView } from "./components/records/PatientTimelineView";
 import { LaboratoryDashboardView } from "./components/laboratory/LaboratoryDashboardView";
-import { PharmacyDashboardView } from "./components/pharmacy/PharmacyDashboardView";
 import { PatientAccessHistoryView } from "./components/access/PatientAccessHistoryView";
 import { NotificationListView } from "./components/notifications/NotificationListView";
 import { AdminManagementView } from "./components/admin/AdminManagementView";
@@ -145,8 +144,6 @@ export default function App() {
             setCurrentRoute("dashboard");
         else if (role === "laboratory")
             setCurrentRoute("dashboard");
-        else if (role === "pharmacy")
-            setCurrentRoute("prescriptions");
         else if (role === "admin")
             setCurrentRoute("access");
         else
@@ -227,7 +224,7 @@ export default function App() {
       {/* 2. Main Page Content */}
       <main className="flex-1 px-3 sm:px-4 lg:px-6 py-5 w-full">
         <div className="max-w-[1400px] mx-auto w-full">
-          {currentRoute === "dashboard" ? (user?.role === "doctor" ? (<DoctorDashboardView />) : user?.role === "laboratory" ? (<LaboratoryDashboardView />) : user?.role === "pharmacy" ? (<PharmacyDashboardView />) : user?.role === "admin" ? (<AdminManagementView />) : (<DashboardView onOpenUpload={() => setIsUploadModalOpen(true)} onSelectRecord={setSelectedRecord} onSelectConsent={setSelectedConsent} onNavigateRoute={setCurrentRoute} records={records} consents={consents}/>)) : currentRoute === "consents" ? (<ConsentManagementView />) : currentRoute === "records" ? (user?.role === "laboratory" ? (<LaboratoryDashboardView />) : (<PatientTimelineView />)) : currentRoute === "labs" ? (<LaboratoryDashboardView />) : currentRoute === "prescriptions" ? (<PharmacyDashboardView />) : currentRoute === "access" ? (user?.role === "admin" ? (<AdminManagementView />) : user?.role === "laboratory" ? (<LaboratoryDashboardView initialTab="reports"/>) : (<PatientAccessHistoryView />)) : currentRoute === "notifications" ? (<NotificationListView onNavigate={setCurrentRoute}/>) : currentRoute === "settings" && user?.role === "admin" ? (<AdminManagementView />) : (<PlaceholderView route={currentRoute} onBackToDashboard={() => setCurrentRoute("dashboard")}/>)}
+          {currentRoute === "dashboard" ? (user?.role === "doctor" ? (<DoctorDashboardView />) : user?.role === "laboratory" ? (<LaboratoryDashboardView />) : user?.role === "admin" ? (<AdminManagementView />) : (<DashboardView onOpenUpload={() => setIsUploadModalOpen(true)} onSelectRecord={setSelectedRecord} onSelectConsent={setSelectedConsent} onNavigateRoute={setCurrentRoute} records={records} consents={consents}/>)) : currentRoute === "consents" ? (<ConsentManagementView />) : currentRoute === "records" ? (user?.role === "laboratory" ? (<LaboratoryDashboardView />) : (<PatientTimelineView />)) : currentRoute === "labs" ? (<LaboratoryDashboardView />) : currentRoute === "access" ? (user?.role === "admin" ? (<AdminManagementView />) : user?.role === "laboratory" ? (<LaboratoryDashboardView initialTab="reports"/>) : (<PatientAccessHistoryView />)) : currentRoute === "notifications" ? (<NotificationListView onNavigate={setCurrentRoute}/>) : currentRoute === "settings" && user?.role === "admin" ? (<AdminManagementView />) : (<PlaceholderView route={currentRoute} onBackToDashboard={() => setCurrentRoute("dashboard")}/>)}
         </div>
       </main>
 

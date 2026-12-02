@@ -464,31 +464,6 @@ export async function submitDiagnosticReport(orderId, data) {
 export async function fetchLaboratorySubmittedReports() {
     return apiRequest("/laboratory/reports");
 }
-// ==========================================
-// PHARMACY API ENDPOINTS
-// ==========================================
-export async function fetchPrescriptions(status) {
-    const query = status && status !== "ALL" ? `?status=${encodeURIComponent(status)}` : "";
-    return apiRequest(`/pharmacy/prescriptions${query}`);
-}
-export async function fetchPrescription(id) {
-    return apiRequest(`/pharmacy/prescriptions/${encodeURIComponent(id)}`);
-}
-export async function createPrescription(data) {
-    return apiRequest("/pharmacy/prescriptions", {
-        method: "POST",
-        body: JSON.stringify(data),
-    });
-}
-export async function recordDispensation(prescriptionId, data) {
-    return apiRequest(`/pharmacy/prescriptions/${encodeURIComponent(prescriptionId)}/dispense`, {
-        method: "POST",
-        body: JSON.stringify(data),
-    });
-}
-export async function fetchDispensingHistory() {
-    return apiRequest("/pharmacy/dispenses");
-}
 export async function fetchInstitutions(params) {
     const query = new URLSearchParams();
     if (params?.type && params.type !== "ALL")
@@ -580,7 +555,7 @@ export async function deleteNotificationItem(id) {
 // ROLE-BASED HEALTHCARE SYSTEM ENDPOINTS
 // ==========================================
 /**
- * Doctor/Lab/Pharmacy: Search patient by unique Patient ID (returns minimal identification data)
+ * Doctor/Lab: Search patient by unique Patient ID (returns minimal identification data)
  */
 export async function searchPatientByPatientId(patientId) {
     return apiRequest(`/patients/${encodeURIComponent(patientId)}`);
@@ -626,15 +601,6 @@ export async function createHealthAssessment(data) {
  */
 export async function uploadDirectLabReport(data) {
     return apiRequest("/laboratory/reports", {
-        method: "POST",
-        body: JSON.stringify(data),
-    });
-}
-/**
- * Pharmacy: Submit direct medication dispensing record
- */
-export async function dispenseMedicationDirect(data) {
-    return apiRequest("/pharmacy/dispenses", {
         method: "POST",
         body: JSON.stringify(data),
     });

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { LogIn, ArrowUpRight, ShieldCheck, Activity, FileText, Stethoscope, Clock, Menu, X, FlaskConical, Pill, UserCheck, Lock, CheckCircle2, Layers, ArrowRight, HeartPulse, } from "lucide-react";
+import { LogIn, ArrowUpRight, ShieldCheck, Activity, FileText, Stethoscope, Clock, Menu, X, FlaskConical, UserCheck, Lock, CheckCircle2, Layers, ArrowRight, HeartPulse, } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 export const LandingView = ({ onOpenLogin, onNavigateToDashboard, }) => {
     const { isAuthenticated } = useAuth();
@@ -17,7 +17,7 @@ export const LandingView = ({ onOpenLogin, onNavigateToDashboard, }) => {
     }, []);
     // FAQ accordion state
     const [openFaq, setOpenFaq] = useState(0);
-    // 4 Core Roles in SwaasthSaarthi
+    // 3 Core Roles in SwaasthSaarthi
     const platformRoles = [
         {
             id: "patient",
@@ -25,7 +25,7 @@ export const LandingView = ({ onOpenLogin, onNavigateToDashboard, }) => {
             badge: "LIFETIME HEALTH VAULT",
             badgeColor: "text-[#0F766E] bg-[#0F766E]/10 border-[#0F766E]/20",
             icon: UserCheck,
-            desc: "Every citizen receives a lifelong Patient ID (PID-XXXXXXXX). Store diagnostic reports, view prescription logs, and grant or revoke time-bound doctor access with 1 click.",
+            desc: "Every citizen receives a lifelong Patient ID (PID-XXXXXXXX). Store diagnostic reports, view consultation records, and grant or revoke time-bound doctor access with 1 click.",
             highlights: [
                 "Unique lifelong Patient ID (PID)",
                 "Direct ABDM ABHA linking",
@@ -60,20 +60,6 @@ export const LandingView = ({ onOpenLogin, onNavigateToDashboard, }) => {
                 "Automated patient alert triggers",
             ],
             actionText: "Laboratory Access",
-        },
-        {
-            id: "pharmacy",
-            title: "Pharmacy & Dispensary",
-            badge: "DISPENSATION SYSTEM",
-            badgeColor: "text-emerald-800 bg-emerald-50 border-emerald-200",
-            icon: Pill,
-            desc: "Validate digital doctor prescriptions instantly. Record medication dispensation logs and prevent adverse drug interactions across ongoing care plans.",
-            highlights: [
-                "Tamper-proof prescription verification",
-                "Fulfillment & dispensation logs",
-                "Drug-to-drug interaction checks",
-            ],
-            actionText: "Pharmacy Portal",
         },
     ];
     // Clinical Specialties
@@ -125,8 +111,8 @@ export const LandingView = ({ onOpenLogin, onNavigateToDashboard, }) => {
             a: "Yes! Our dual-credential authentication gateway allows you to log in securely with either your Patient ID or your registered email address along with your chosen password.",
         },
         {
-            q: "How do doctors, laboratories, and pharmacies collaborate?",
-            a: "Every care touchpoint uses the patient's unique Patient ID. When a doctor writes a prescription or orders a test, it is linked to the patient's PID. Diagnostic laboratories submit reports directly to that PID, and pharmacies verify and dispense medications against it—creating one unified, tamper-evident longitudinal health chart.",
+            q: "How do doctors and diagnostic laboratories collaborate?",
+            a: "Every care touchpoint uses the patient's unique Patient ID. When a doctor records a consultation or orders a test, it is linked to the patient's PID. Diagnostic laboratories submit reports directly to that PID—creating one unified, tamper-evident longitudinal health chart.",
         },
         {
             q: "How does SwaasthSaarthi safeguard my medical privacy?",
@@ -313,16 +299,16 @@ export const LandingView = ({ onOpenLogin, onNavigateToDashboard, }) => {
                 ROLE-BASED HEALTHCARE ECOSYSTEM
               </span>
               <h2 className="text-2xl sm:text-3xl lg:text-4xl text-[#191817] font-medium tracking-tight mt-1.5">
-                One universal patient record. Four synchronized roles.
+                One universal patient record. Synchronized clinical roles.
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-[#7A746B] max-w-sm">
-              SwaasthSaarthi connects patients, doctors, diagnostic labs, and pharmacies into one consent-driven network.
+              SwaasthSaarthi connects patients, doctors, and diagnostic laboratories into one consent-driven network.
             </p>
           </div>
 
-          {/* 4 Roles Grid */}
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {/* 3 Roles Grid */}
+          <div className="grid md:grid-cols-3 gap-6">
             {platformRoles.map((role) => {
             const Icon = role.icon;
             return (<div key={role.id} className="group bg-[#F0F7F6] rounded-none p-6 sm:p-7 border border-[#D0E5E1] hover:border-[#1A1918] transition-all duration-300 hover:shadow-[0_8px_24px_rgba(26,25,24,0.06)] flex flex-col justify-between">
@@ -566,11 +552,6 @@ export const LandingView = ({ onOpenLogin, onNavigateToDashboard, }) => {
                 <li>
                   <button onClick={onOpenLogin} className="hover:text-white transition-colors text-left cursor-pointer">
                     Diagnostic Laboratory
-                  </button>
-                </li>
-                <li>
-                  <button onClick={onOpenLogin} className="hover:text-white transition-colors text-left cursor-pointer">
-                    Pharmacy Dispensation
                   </button>
                 </li>
               </ul>

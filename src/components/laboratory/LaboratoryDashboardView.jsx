@@ -9,6 +9,7 @@ import { fetchLaboratoryOrders, fetchLaboratorySubmittedReports, searchPatientBy
 import { CreateLabOrderModal } from "./CreateLabOrderModal";
 import { SubmitReportModal } from "./SubmitReportModal";
 import { DirectLabUploadModal } from "./DirectLabUploadModal";
+import { FhirResourceModal } from "../records/FhirResourceModal";
 export const LaboratoryDashboardView = ({ initialTab = "orders", }) => {
     const { user } = useAuth();
     const [activeTab, setActiveTab] = useState(initialTab);
@@ -25,6 +26,7 @@ export const LaboratoryDashboardView = ({ initialTab = "orders", }) => {
     const [error, setError] = useState(null);
     const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
     const [selectedOrderForReport, setSelectedOrderForReport] = useState(null);
+    const [selectedReportForDetail, setSelectedReportForDetail] = useState(null);
     // Direct Lab Report Upload & Patient Search State
     const [isDirectUploadOpen, setIsDirectUploadOpen] = useState(false);
     const [patientLookupId, setPatientLookupId] = useState("");
@@ -372,9 +374,40 @@ export const LaboratoryDashboardView = ({ initialTab = "orders", }) => {
                           </div>
                         </div>)}
 
-                      <div className="pt-2 border-t border-[#D0E5E1] flex items-center justify-between text-[10px] text-[#69655E]">
-                        <span>Facility: {String(rep.sourceInstitution || rep.providerFacility || "Diagnostic Center")}</span>
-                        <span className="font-mono">{String(rep.date || rep.recordDate || "")}</span>
+                      <div className="pt-2 border-t border-[#D0E5E1] flex items-center justify-between gap-2 text-[10px] text-[#69655E]">
+                        <div className="min-w-0 truncate">
+                          <span>Facility: {String(rep.sourceInstitution || rep.providerFacility || "Diagnostic Center")}</span>
+                          <span className="mx-1.5">•</span>
+                          <span className="font-mono">{String(rep.date || rep.recordDate || "").split("T")[0]}</span>
+                        </div>
+                        <Button type="button" variant="secondary" size="sm" onClick={() => setSelectedReportForDetail({
+                            recordId: rep.recordId || "REC-LAB",
+                            careContextId: rep.careContextId || "LAB-REPORT",
+                            title: rep.title || rep.testName || "Diagnostic Report",
+                            resourceType: "DiagnosticReport",
+                            date: String(rep.date || rep.recordDate || "").split("T")[0] || "—",
+                            sourceInstitution: rep.sourceInstitution || rep.providerFacility || rep.laboratoryName || "Diagnostic Center",
+                            doctorName: rep.technicianName ? `Verified by ${rep.technicianName} (Lab Specialist)` : "Diagnostic Laboratory",
+                            status: rep.status || "final",
+                            summary: rep.summary || "Complete laboratory analysis.",
+                            documentAttachment: rep.documentAttachment,
+                            details: {
+                                ...(rep.details || (rep.fhirResource && typeof rep.fhirResource === "object" ? rep.fhirResource : {})),
+                                testName: rep.testName || rep.details?.testName,
+                                testCategory: rep.testCategory || rep.details?.testCategory,
+                                observations: observations.length > 0 ? observations : rep.details?.observations || rep.fhirResource?.result,
+                                testResults: rep.testResults || rep.details?.testResults,
+                                technicianName: rep.technicianName || rep.details?.technicianName,
+                                laboratoryName: rep.laboratoryName || rep.providerFacility || rep.sourceInstitution,
+                                patientId: rep.patientId || rep.details?.patientId,
+                                patientName: rep.patientName || rep.details?.patientName,
+                                notes: rep.notes || rep.details?.notes,
+                                pdfAttachment: rep.pdfAttachment || rep.details?.pdfAttachment,
+                                documentAttachment: rep.documentAttachment || rep.details?.documentAttachment,
+                            },
+                        })}>
+                          View Full Report
+                        </Button>
                       </div>
                     </CardContent>
                   </Card>);
@@ -397,5 +430,7 @@ export const LaboratoryDashboardView = ({ initialTab = "orders", }) => {
             loadData();
             setActiveTab("reports");
         }}/>
+
+      <FhirResourceModal record={selectedReportForDetail} onClose={() => setSelectedReportForDetail(null)}/>
     </div>);
 };

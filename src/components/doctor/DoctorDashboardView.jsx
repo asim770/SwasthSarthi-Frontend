@@ -3,7 +3,7 @@ import { PageHeader } from "../ui/PageHeader";
 import { Button } from "../ui/Button";
 import { Badge } from "../ui/Badge";
 import { EmptyState } from "../ui/EmptyState";
-import { Stethoscope, Search, FileText, FlaskConical, Pill, Activity, Calendar, Building2, Plus, RefreshCw, CheckCircle2, AlertCircle, ChevronRight, UserCheck, Eye, Syringe, X, PackageCheck, ShieldCheck, Clock, Lock, } from "lucide-react";
+import { Stethoscope, Search, FileText, FlaskConical, Pill, Activity, Calendar, Building2, Plus, RefreshCw, CheckCircle2, AlertCircle, ChevronRight, UserCheck, Eye, Syringe, X, ShieldCheck, Clock, Lock, } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { fetchDoctorTreatedPatients, fetchTimelineRecords, searchPatientByPatientId, fetchConsents, requestDoctorConsent, } from "../../api/client";
 import { DoctorConsultationModal } from "../records/DoctorConsultationModal";
@@ -158,10 +158,8 @@ export const DoctorDashboardView = () => {
     // 3. Prescriptions & Medications
     const medicationRecords = useMemo(() => {
         return patientRecords.filter((rec) => rec.resourceType === "MedicationRequest" ||
-            rec.resourceType === "MedicationDispense" ||
             rec.category === "MedicationRequest" ||
-            rec.title.toLowerCase().includes("prescription") ||
-            rec.title.toLowerCase().includes("dispens"));
+            rec.title.toLowerCase().includes("prescription"));
     }, [patientRecords]);
     // Launch consultation modal for a patient
     const handleOpenConsultation = (patientId) => {
@@ -195,7 +193,6 @@ export const DoctorDashboardView = () => {
                     "DiagnosticReport",
                     "Observation",
                     "MedicationRequest",
-                    "MedicationDispense",
                     "Encounter",
                     "Immunization",
                     "DocumentReference",
@@ -729,7 +726,7 @@ export const DoctorDashboardView = () => {
 
               {/* TAB 3: Prescriptions & Medications */}
               {activeDossierTab === "prescriptions" && (<div className="space-y-3">
-                  {medicationRecords.length === 0 ? (<EmptyState title="No Prescriptions on Record" description="No medication orders or dispenses recorded for this patient." icon={<Pill className="w-5 h-5 text-[#0F766E]"/>}/>) : (medicationRecords.map((item) => (<div key={item.id} className="bg-white rounded-none border border-[#D0E5E1] p-4 hover:border-[#0F766E] shadow-2xs space-y-2 transition-all">
+                  {medicationRecords.length === 0 ? (<EmptyState title="No Prescriptions on Record" description="No medication orders recorded for this patient." icon={<Pill className="w-5 h-5 text-[#0F766E]"/>}/>) : (medicationRecords.map((item) => (<div key={item.id} className="bg-white rounded-none border border-[#D0E5E1] p-4 hover:border-[#0F766E] shadow-2xs space-y-2 transition-all">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                           <div className="flex items-start sm:items-center gap-2.5">
                             <div className="w-7 h-7 rounded-none bg-[#E4F1EE] text-[#0F766E] flex items-center justify-center shrink-0 border border-[#D0E5E1]">
@@ -768,7 +765,7 @@ export const DoctorDashboardView = () => {
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                           <div className="flex items-start sm:items-center gap-2.5">
                             <span className="w-7 h-7 rounded-none bg-[#E4F1EE] text-[#0F766E] flex items-center justify-center shrink-0 border border-[#D0E5E1]">
-                              {item.resourceType === "DiagnosticReport" ? (<FlaskConical className="w-3.5 h-3.5"/>) : item.resourceType === "Encounter" ? (<Stethoscope className="w-3.5 h-3.5"/>) : item.resourceType === "MedicationRequest" ? (<Pill className="w-3.5 h-3.5"/>) : item.resourceType === "MedicationDispense" ? (<PackageCheck className="w-3.5 h-3.5"/>) : item.resourceType === "Immunization" ? (<Syringe className="w-3.5 h-3.5"/>) : (<Activity className="w-3.5 h-3.5"/>)}
+                              {item.resourceType === "DiagnosticReport" ? (<FlaskConical className="w-3.5 h-3.5"/>) : item.resourceType === "Encounter" ? (<Stethoscope className="w-3.5 h-3.5"/>) : item.resourceType === "MedicationRequest" ? (<Pill className="w-3.5 h-3.5"/>) : item.resourceType === "Immunization" ? (<Syringe className="w-3.5 h-3.5"/>) : (<Activity className="w-3.5 h-3.5"/>)}
                             </span>
                             <div>
                               <h5 className="text-xs sm:text-sm font-editorial-serif font-bold text-[#191817]">

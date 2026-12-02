@@ -200,15 +200,16 @@ export function AdminManagementView() {
                     decision: reviewDecision,
                     reason: reviewReason.trim() || undefined,
                 });
-                loadInstitutions();
             }
             else {
                 await reviewPractitioner(reviewTarget.id, {
                     decision: reviewDecision,
                     reason: reviewReason.trim() || undefined,
                 });
-                loadPractitioners();
             }
+            loadInstitutions();
+            loadPractitioners();
+            loadUsers();
             setReviewTarget(null);
             setReviewReason("");
         }
@@ -334,7 +335,6 @@ export function AdminManagementView() {
                 <option value="ALL">All Facility Types</option>
                 <option value="HOSPITAL">Hospitals</option>
                 <option value="LABORATORY">Laboratories</option>
-                <option value="PHARMACY">Pharmacies</option>
                 <option value="CLINIC">Clinics</option>
               </select>
 
@@ -359,7 +359,7 @@ export function AdminManagementView() {
                 </div>
                 <p className="text-sm font-semibold text-[#1A1918]">No Healthcare Facilities Registered</p>
                 <p className="text-xs text-[#7A746B] mt-1 max-w-sm leading-relaxed">
-                  Register hospitals, diagnostic centers, clinics, or pharmacies into the verified ABDM network.
+                  Register hospitals, diagnostic centers, or clinics into the verified ABDM network.
                 </p>
                 <div className="mt-4">
                   <Button variant="primary" size="sm" onClick={() => setIsRegisterModalOpen(true)} leftIcon={<Plus className="w-3.5 h-3.5"/>}>
@@ -448,7 +448,6 @@ export function AdminManagementView() {
                 <option value="ALL">All Roles</option>
                 <option value="doctor">Doctors</option>
                 <option value="laboratory">Laboratory Technicians</option>
-                <option value="pharmacy">Pharmacists</option>
               </select>
 
               <select value={practStatusFilter} onChange={(e) => setPractStatusFilter(e.target.value)} className="text-xs border border-[#D0E5E1] rounded-none px-3 py-1.5 bg-[#F8FBFA] text-[#1A1918] font-medium cursor-pointer focus:outline-none focus:border-[#0F766E]">
@@ -554,7 +553,6 @@ export function AdminManagementView() {
                 <option value="patient">Patient</option>
                 <option value="doctor">Doctor</option>
                 <option value="laboratory">Laboratory</option>
-                <option value="pharmacy">Pharmacy</option>
                 <option value="admin">Administrator</option>
               </select>
 
@@ -732,7 +730,6 @@ export function AdminManagementView() {
                   <select value={newInstType} onChange={(e) => setNewInstType(e.target.value)} className="ss-select">
                     <option value="HOSPITAL">Hospital</option>
                     <option value="LABORATORY">Diagnostic Lab</option>
-                    <option value="PHARMACY">Pharmacy Store</option>
                     <option value="CLINIC">Polyclinic</option>
                   </select>
                 </div>

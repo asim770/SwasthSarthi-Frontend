@@ -99,8 +99,8 @@ export const DirectLabUploadModal = ({ isOpen, onClose, onSuccess, defaultPatien
         }
         setLoading(true);
         try {
-            const formattedResults = validResults.map((r) => ({
-                code: r.code || undefined,
+            const formattedResults = validResults.map((r, idx) => ({
+                code: r.code || `PARAM-${idx + 1}`,
                 name: r.name.trim(),
                 value: isNaN(Number(r.value)) ? r.value.trim() : Number(r.value),
                 unit: r.unit.trim() || undefined,
@@ -112,10 +112,11 @@ export const DirectLabUploadModal = ({ isOpen, onClose, onSuccess, defaultPatien
                 testName: testName.trim(),
                 testCategory: testCategory.trim() || "Diagnostic",
                 testDate,
-                results: formattedResults,
+                observations: formattedResults,
                 technicianName: technicianName.trim() || undefined,
                 laboratoryName: laboratoryName.trim() || undefined,
                 notes: notes.trim() || undefined,
+                pdfAttachment: attachmentTitle.trim() || undefined,
                 documentAttachment: attachmentTitle.trim()
                     ? {
                         title: attachmentTitle.trim(),

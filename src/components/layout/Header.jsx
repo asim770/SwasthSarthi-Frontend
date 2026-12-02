@@ -25,8 +25,6 @@ export const Header = ({ currentRouteTitle, onOpenMobileNav, healthData, onOpenH
                 return "Doctor · HPR";
             case "laboratory":
                 return "Diagnostic Lab · HFR";
-            case "pharmacy":
-                return "Pharmacy · HFR";
             case "admin":
                 return "Administrator";
             default:

@@ -3,9 +3,9 @@ import { PageHeader } from "../ui/PageHeader";
 import { Card, CardContent } from "../ui/Card";
 import { Button } from "../ui/Button";
 import { Badge } from "../ui/Badge";
-import { FileText, ShieldCheck, Pill, FlaskConical, Clock, Bell, Settings, ArrowLeft, Info, ShieldAlert, AlertTriangle, Building2, } from "lucide-react";
+import { FileText, ShieldCheck, FlaskConical, Clock, Bell, Settings, ArrowLeft, Info, ShieldAlert, AlertTriangle, Building2, } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
-import { fetchLabOrders, fetchPrescriptions, fetchAdminAudit, fetchAdminOverview, } from "../../api/client";
+import { fetchLabOrders, fetchAdminAudit, fetchAdminOverview, } from "../../api/client";
 const ROUTE_CONFIG = {
     landing: {
         title: "SwaasthSaarthi Showcase",
@@ -38,14 +38,6 @@ const ROUTE_CONFIG = {
         milestone: "Step 5 & 6",
         icon: ShieldCheck,
         details: "Consent requests and permissions are evaluated server-side per resource category and date range.",
-    },
-    prescriptions: {
-        title: "Prescriptions & Dispensation",
-        breadcrumb: "Portal / Medications",
-        description: "Active medication orders, digital prescriptions, and refill authorizations.",
-        milestone: "Step 5 (Active)",
-        icon: Pill,
-        details: "Authorized pharmacy fulfillment workflow with server-side refill tracking and status verification.",
     },
     labs: {
         title: "Laboratory Diagnostic Intake",
@@ -87,7 +79,6 @@ export const PlaceholderView = ({ route, onBackToDashboard, }) => {
     // Active role-specific data states
     const [dataLoading, setDataLoading] = useState(false);
     const [labOrders, setLabOrders] = useState([]);
-    const [prescriptions, setPrescriptions] = useState([]);
     const [auditLogs, setAuditLogs] = useState([]);
     const [adminOverview, setAdminOverview] = useState(null);
     // Load role-specific datasets when route matches
@@ -102,11 +93,6 @@ export const PlaceholderView = ({ route, onBackToDashboard, }) => {
                     const data = await fetchLabOrders();
                     if (mounted)
                         setLabOrders(data);
-                }
-                else if (user.role === "pharmacy" && route === "prescriptions") {
-                    const data = await fetchPrescriptions();
-                    if (mounted)
-                        setPrescriptions(data);
                 }
                 else if (user.role === "admin" && route === "access") {
                     const [audit, overview] = await Promise.all([fetchAdminAudit(), fetchAdminOverview()]);
@@ -130,14 +116,12 @@ export const PlaceholderView = ({ route, onBackToDashboard, }) => {
         };
     }, [user, isAuthenticated, route]);
     // 1. RBAC Check: Administrative users strictly forbidden from clinical content
-    const isAdminBlocked = user?.role === "admin" && ["records", "prescriptions", "labs"].includes(route);
+    const isAdminBlocked = user?.role === "admin" && ["records", "labs"].includes(route);
     // 2. RBAC Check: Laboratory restricted to test orders
-    const isLabBlocked = user?.role === "laboratory" && ["records", "prescriptions"].includes(route);
-    // 3. RBAC Check: Pharmacy restricted to prescriptions
-    const isPharmacyBlocked = user?.role === "pharmacy" && ["records", "labs"].includes(route);
+    const isLabBlocked = user?.role === "laboratory" && ["records"].includes(route);
     return (<div className="space-y-6">
-      <PageHeader title={config.title} breadcrumb={config.breadcrumb} description={config.description} badge={<Badge variant={isAdminBlocked || isLabBlocked || isPharmacyBlocked ? "danger" : "royal"} size="sm">
-            {isAdminBlocked || isLabBlocked || isPharmacyBlocked ? "DAL Policy: Denied" : config.milestone}
+      <PageHeader title={config.title} breadcrumb={config.breadcrumb} description={config.description} badge={<Badge variant={isAdminBlocked || isLabBlocked ? "danger" : "royal"} size="sm">
+            {isAdminBlocked || isLabBlocked ? "DAL Policy: Denied" : config.milestone}
           </Badge>} actions={<Button variant="secondary" size="sm" leftIcon={<ArrowLeft className="w-3.5 h-3.5"/>} onClick={onBackToDashboard}>
             Back to Dashboard
           </Button>}/>
@@ -153,7 +137,7 @@ export const PlaceholderView = ({ route, onBackToDashboard, }) => {
             </h3>
             <p className="text-xs text-[#5C574F] max-w-lg mb-6 leading-relaxed">
               <strong className="text-red-900">Security Policy Rule (DAL):</strong> Administrative users are strictly forbidden
-              from reading patient clinical records, FHIR bundles, diagnostic reports, or prescriptions.
+              from reading patient clinical records, FHIR bundles, or diagnostic reports.
               Administrative privileges grant operational oversight and user governance only.
             </p>
             <div className="flex items-center gap-2 p-3 bg-[#F0F7F6] border border-red-200 rounded-none max-w-md text-left text-xs text-red-800 mb-6 font-mono">
@@ -168,8 +152,8 @@ export const PlaceholderView = ({ route, onBackToDashboard, }) => {
           </CardContent>
         </Card>)}
 
-      {/* 403 Forbidden Screen for Laboratory or Pharmacy out of scope */}
-      {(isLabBlocked || isPharmacyBlocked) && (<Card className="border-amber-200 bg-white rounded-none">
+      {/* 403 Forbidden Screen for Laboratory out of scope */}
+      {isLabBlocked && (<Card className="border-amber-200 bg-white rounded-none">
           <CardContent className="py-12 flex flex-col items-center justify-center text-center">
             <div className="w-14 h-14 rounded-none bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700 mb-4">
               <ShieldAlert className="w-7 h-7"/>
@@ -179,7 +163,7 @@ export const PlaceholderView = ({ route, onBackToDashboard, }) => {
             </h3>
             <p className="text-xs text-[#5C574F] max-w-md mb-6 leading-relaxed">
               Your role (<strong>{user?.role}</strong>) does not have authorization to browse general
-              longitudinal medical history. Access is restricted exclusively to authorized test orders or dispensing workflows.
+              longitudinal medical history. Access is restricted exclusively to authorized test orders and diagnostic intake.
             </p>
             <Button variant="secondary" size="sm" onClick={onBackToDashboard}>
               Return to Assigned Workspace
@@ -264,33 +248,8 @@ export const PlaceholderView = ({ route, onBackToDashboard, }) => {
           </CardContent>
         </Card>)}
 
-      {/* Authorized Pharmacy View: Prescriptions */}
-      {!isPharmacyBlocked && user?.role === "pharmacy" && route === "prescriptions" && (<Card className="rounded-none border-[#D0E5E1]">
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h4 className="text-base font-editorial-serif font-bold text-[#1A1918]">
-                Active Eligible Prescriptions ({user.facility})
-              </h4>
-              <Badge variant="royal" size="sm">Fulfillment Allowed</Badge>
-            </div>
-            {dataLoading ? (<div className="py-8 text-center text-xs text-[#69655E]">Loading prescriptions...</div>) : prescriptions.length > 0 ? (<div className="divide-y divide-[#D0E5E1]">
-                {prescriptions.map((rx) => (<div key={rx.prescriptionId} className="py-3 flex items-center justify-between text-xs">
-                    <div>
-                      <span className="font-semibold text-[#1A1918] block">
-                        {rx.medications.map((m) => `${m.name} (${m.dosage})`).join(", ")}
-                      </span>
-                      <span className="text-[#69655E] text-[11px]">
-                        Patient: <strong>{rx.patientName}</strong> • Refills Remaining: <strong>{rx.remainingRefills}</strong>
-                      </span>
-                    </div>
-                    <Badge variant="success" size="sm">{rx.status}</Badge>
-                  </div>))}
-              </div>) : (<div className="py-8 text-center text-xs text-[#69655E]">No active prescriptions available.</div>)}
-          </CardContent>
-        </Card>)}
-
       {/* Default Architecture Preview for other screens */}
-      {!isAdminBlocked && !isLabBlocked && !isPharmacyBlocked && !(user?.role === "admin" && route === "access") && !(user?.role === "laboratory" && route === "labs") && !(user?.role === "pharmacy" && route === "prescriptions") && (<Card className="rounded-none border-[#D0E5E1]">
+      {!isAdminBlocked && !isLabBlocked && !(user?.role === "admin" && route === "access") && !(user?.role === "laboratory" && route === "labs") && (<Card className="rounded-none border-[#D0E5E1]">
           <CardContent className="py-12 flex flex-col items-center justify-center text-center">
             <div className="w-14 h-14 rounded-none bg-[#F0F7F6] border border-[#D0E5E1] flex items-center justify-center text-[#0F766E] mb-4">
               <Icon className="w-6 h-6"/>

@@ -31,7 +31,7 @@ const PARTICIPATING_HIPS = [
         name: "Fortis Hospital, Bannerghatta Road",
         type: "Multi-Speciality",
         city: "Bengaluru",
-        speciality: "Preventive Immunizations & Pharmacy Medication Dispenses",
+        speciality: "Preventive Immunizations & Outpatient Clinical Summaries",
     },
 ];
 export const TransferModal = ({ isOpen, onClose, patientId, patientName, activeConsent, onTransferSuccess, }) => {

@@ -23,8 +23,6 @@ export const Sidebar = ({ currentRoute, onNavigate, isCollapsed, onToggleCollaps
                 return "Doctor";
             case "laboratory":
                 return "Lab Tech";
-            case "pharmacy":
-                return "Pharmacy";
             case "admin":
                 return "Admin";
             default:

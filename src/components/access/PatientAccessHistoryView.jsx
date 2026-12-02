@@ -32,8 +32,6 @@ function formatActionLabel(evt) {
         case "TRANSFER_HEALTH_RECORDS":
         case "ABDM_DATA_TRANSFER":
             return "ABDM Institutional Data Exchange";
-        case "DISPENSE_MEDICATION":
-            return "Pharmacy Prescription Dispensing";
         case "LAB_ORDER_FULFILL":
             return "Diagnostic Lab Results Ingest";
         default:

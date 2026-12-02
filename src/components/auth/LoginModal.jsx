@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Dialog } from "../ui/Dialog";
 import { Button } from "../ui/Button";
-import { ShieldCheck, RotateCcw, AlertCircle, User, Stethoscope, FlaskConical, Pill, Zap, CheckCircle2, ArrowRight, Eye, EyeOff, Copy, Check, UserPlus, LogIn, KeyRound, IdCard, Mail, HelpCircle, ArrowLeft, Clock, } from "lucide-react";
+import { ShieldCheck, RotateCcw, AlertCircle, User, Stethoscope, FlaskConical, Zap, CheckCircle2, ArrowRight, Eye, EyeOff, Copy, Check, UserPlus, LogIn, KeyRound, IdCard, Mail, HelpCircle, ArrowLeft, Clock, } from "lucide-react";
 import { verifyAuthOtp, fetchDeliveryChannels, fetchGoogleConfig, authenticateWithGoogle, loginWithPassword, registerPatient, registerUser, verifyEmailOtp, resendEmailVerification, forgotPassword, resetPassword, ApiError, } from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
 export const LoginModal = ({ isOpen, onClose, onSuccessfulLogin, initialError, }) => {
@@ -27,11 +27,7 @@ export const LoginModal = ({ isOpen, onClose, onSuccessfulLogin, initialError, }
     const [labOrgName, setLabOrgName] = useState("");
     const [labRepName, setLabRepName] = useState("");
     const [labRegNumber, setLabRegNumber] = useState("");
-    // Pharmacy Organization Registration Fields
-    const [pharmOrgName, setPharmOrgName] = useState("");
-    const [pharmRepName, setPharmRepName] = useState("");
-    const [pharmRegNumber, setPharmRegNumber] = useState("");
-    // Registration Pending Approval Display (Doctor, Laboratory, Pharmacy)
+    // Registration Pending Approval Display (Doctor, Laboratory)
     const [registeredPendingApproval, setRegisteredPendingApproval] = useState(null);
     // Patient Sign Up State
     const [signupName, setSignupName] = useState("");
@@ -407,7 +403,7 @@ export const LoginModal = ({ isOpen, onClose, onSuccessfulLogin, initialError, }
             setIsSignupLoading(false);
         }
     };
-    // Professional / Organization Registration Handler (Doctor, Laboratory, Pharmacy)
+    // Professional / Organization Registration Handler (Doctor, Laboratory)
     const handleProfessionalSignup = async (e) => {
         e.preventDefault();
         setErrorMessage(null);
@@ -456,21 +452,6 @@ export const LoginModal = ({ isOpen, onClose, onSuccessfulLogin, initialError, }
                     authorizedRepresentative: labRepName.trim(),
                     registrationNumber: labRegNumber.trim(),
                     address: labOrgName.trim(),
-                };
-            }
-            else if (signupRole === "pharmacy") {
-                if (!pharmOrgName.trim())
-                    throw new Error("Pharmacy name is required.");
-                if (!pharmRepName.trim())
-                    throw new Error("Authorized pharmacist name is required.");
-                payload = {
-                    ...payload,
-                    name: pharmOrgName.trim(),
-                    organizationName: pharmOrgName.trim(),
-                    email: signupEmail.trim().toLowerCase(),
-                    authorizedRepresentative: pharmRepName.trim(),
-                    registrationNumber: pharmRegNumber.trim(),
-                    address: pharmOrgName.trim(),
                 };
             }
             await registerUser(payload);
@@ -654,8 +635,6 @@ export const LoginModal = ({ isOpen, onClose, onSuccessfulLogin, initialError, }
                 return "Provide medical registration details for hospital credentialing.";
             if (signupRole === "laboratory")
                 return "Provide diagnostic facility details for laboratory onboarding.";
-            if (signupRole === "pharmacy")
-                return "Provide pharmacy license and facility credentials.";
         }
         if (modalMode === "EMAIL_VERIFICATION")
             return `Enter the 6-digit code sent to ${maskedEmailAddress || emailToVerify}.`;
@@ -800,9 +779,9 @@ export const LoginModal = ({ isOpen, onClose, onSuccessfulLogin, initialError, }
         {/* VIEW 2: ROLE SELECTION & ROLE-BASED REGISTRATION                          */}
         {/* ========================================================================= */}
         {modalMode === "SIGN_UP" && !registeredPatient && !registeredPendingApproval && (<div className="space-y-4 animate-fadeIn">
-            {/* STEP 1: 4 VISUALLY DISTINCT ROLE CARDS */}
+            {/* STEP 1: 3 VISUALLY DISTINCT ROLE CARDS */}
             {roleSelectionStep ? (<div className="space-y-4 pt-1">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3">
                   {/* Role 1: Patient */}
                   <div onClick={() => setSignupRole("patient")} className={`p-3.5 border rounded-none cursor-pointer transition-all flex flex-col justify-between ${signupRole === "patient"
                     ? "border-[#1A1918] bg-[#F0F7F6] shadow-2xs"
@@ -864,28 +843,6 @@ export const LoginModal = ({ isOpen, onClose, onSuccessfulLogin, initialError, }
                         </div>
                         <p className="text-[11px] text-[#6E685F] leading-snug mt-1">
                           Diagnostic order processing and verified report publication.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Role 4: Pharmacy */}
-                  <div onClick={() => setSignupRole("pharmacy")} className={`p-3.5 border rounded-none cursor-pointer transition-all flex flex-col justify-between ${signupRole === "pharmacy"
-                    ? "border-[#1A1918] bg-[#F0F7F6] shadow-2xs"
-                    : "border-[#D0E5E1] bg-white hover:border-[#C5BEB2] hover:bg-[#F0F7F6]/40"}`}>
-                    <div className="flex items-start gap-3">
-                      <div className={`w-9 h-9 shrink-0 rounded-none flex items-center justify-center transition-colors ${signupRole === "pharmacy"
-                    ? "bg-[#1A1918] text-white"
-                    : "bg-[#F0F7F6] text-[#5C574F] border border-[#D0E5E1]"}`}>
-                        <Pill className="w-4 h-4"/>
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between">
-                          <span className="font-semibold text-xs text-[#191817]">Pharmacy</span>
-                          {signupRole === "pharmacy" && (<span className="w-1.5 h-1.5 rounded-full bg-[#0F766E]"/>)}
-                        </div>
-                        <p className="text-[11px] text-[#6E685F] leading-snug mt-1">
-                          Prescription verification and dispensation tracking.
                         </p>
                       </div>
                     </div>
@@ -1192,93 +1149,6 @@ export const LoginModal = ({ isOpen, onClose, onSuccessfulLogin, initialError, }
 
                     <Button type="submit" size="md" className="w-full rounded-none mt-2 !bg-[#0F766E] hover:!bg-[#0D655E] !border-[#0F766E] text-white font-semibold shadow-2xs py-2.5" isLoading={isSignupLoading} rightIcon={<ArrowRight className="w-4 h-4"/>}>
                       Register Laboratory
-                    </Button>
-
-                    <p className="text-center text-xs text-[#5C574F] pt-1">
-                      Already registered?{" "}
-                      <button type="button" onClick={() => {
-                        setModalMode("SIGN_IN");
-                        setErrorMessage(null);
-                    }} className="font-semibold text-[#0F766E] hover:text-[#0D655E] underline underline-offset-2 cursor-pointer">
-                        Sign in to account
-                      </button>
-                    </p>
-                  </form>)}
-
-                {/* ROLE 4 FORM: PHARMACY */}
-                {signupRole === "pharmacy" && (<form onSubmit={handleProfessionalSignup} className="space-y-3.5">
-                    {/* Organization Licensing Notice */}
-                    <div className="p-2.5 bg-[#F8FBFA] border border-[#D0E5E1] text-xs flex items-center gap-2.5">
-                      <div className="w-6 h-6 rounded-none bg-[#E6F4F2] border border-[#BCE3DE] flex items-center justify-center shrink-0">
-                        <Pill className="w-3.5 h-3.5 text-[#0F766E]"/>
-                      </div>
-                      <p className="text-[11px] text-[#4A5D5A] leading-snug">
-                        <strong className="text-[#191817] font-semibold">Licensing Notice:</strong> Pharmacy accounts require drug authority licensing validation before medicine dispensation operations are enabled.
-                      </p>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-medium text-[#191817] mb-1">
-                        Pharmacy Name <span className="text-red-500">*</span>
-                      </label>
-                      <input type="text" required value={pharmOrgName} onChange={(e) => setPharmOrgName(e.target.value)} placeholder="Pharmacy name" className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white transition-colors"/>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-xs font-medium text-[#191817] mb-1">
-                          Authorized Pharmacist / Representative <span className="text-red-500">*</span>
-                        </label>
-                        <input type="text" required autoComplete="name" value={pharmRepName} onChange={(e) => setPharmRepName(e.target.value)} placeholder="Full name" className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white transition-colors"/>
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-medium text-[#191817] mb-1">
-                          Organization Email <span className="text-red-500">*</span>
-                        </label>
-                        <input type="email" required autoComplete="email" value={signupEmail} onChange={(e) => setSignupEmail(e.target.value)} placeholder="Email address" className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white transition-colors"/>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-xs font-medium text-[#191817] mb-1">
-                          Drug License / Registration Number <span className="text-red-500">*</span>
-                        </label>
-                        <input type="text" required value={pharmRegNumber} onChange={(e) => setPharmRegNumber(e.target.value)} placeholder="Drug license number" className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white font-mono transition-colors"/>
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-medium text-[#191817] mb-1">
-                          Contact Phone <span className="text-red-500">*</span>
-                        </label>
-                        <input type="tel" required autoComplete="tel" value={signupPhone} onChange={(e) => setSignupPhone(e.target.value)} placeholder="Phone number" className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white font-mono transition-colors"/>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-xs font-medium text-[#191817] mb-1">
-                          Password <span className="text-red-500">*</span>
-                        </label>
-                        <div className="relative">
-                          <input type={showSignupPassword ? "text" : "password"} required minLength={8} autoComplete="new-password" value={signupPassword} onChange={(e) => setSignupPassword(e.target.value)} placeholder="Password" className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white pr-8 transition-colors"/>
-                          <button type="button" onClick={() => setShowSignupPassword((prev) => !prev)} className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-[#7A746B] hover:text-[#191817] cursor-pointer" aria-label={showSignupPassword ? "Hide password" : "Show password"}>
-                            {showSignupPassword ? <EyeOff className="w-3.5 h-3.5"/> : <Eye className="w-3.5 h-3.5"/>}
-                          </button>
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-medium text-[#191817] mb-1">
-                          Confirm Password <span className="text-red-500">*</span>
-                        </label>
-                        <input type={showSignupPassword ? "text" : "password"} required autoComplete="new-password" value={signupConfirmPassword} onChange={(e) => setSignupConfirmPassword(e.target.value)} placeholder="Confirm password" className="w-full px-3 h-9 text-xs text-[#191817] border border-[#CBD5E1] rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 focus:border-[#0F766E] bg-white transition-colors"/>
-                      </div>
-                    </div>
-
-                    <Button type="submit" size="md" className="w-full rounded-none mt-2 !bg-[#0F766E] hover:!bg-[#0D655E] !border-[#0F766E] text-white font-semibold shadow-2xs py-2.5" isLoading={isSignupLoading} rightIcon={<ArrowRight className="w-4 h-4"/>}>
-                      Register Pharmacy
                     </Button>
 
                     <p className="text-center text-xs text-[#5C574F] pt-1">

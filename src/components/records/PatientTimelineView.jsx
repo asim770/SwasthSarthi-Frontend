@@ -4,7 +4,7 @@ import { Card, CardContent } from "../ui/Card";
 import { Button } from "../ui/Button";
 import { Badge } from "../ui/Badge";
 import { EmptyState } from "../ui/EmptyState";
-import { FileText, Search, Calendar, Building2, ShieldCheck, ArrowRightLeft, RefreshCw, FlaskConical, Stethoscope, Activity, Pill, Syringe, PackageCheck, ClipboardList, AlertCircle, ShieldAlert, ChevronRight, Lock, CheckCircle2, Clock, } from "lucide-react";
+import { FileText, Search, Calendar, Building2, ShieldCheck, ArrowRightLeft, RefreshCw, FlaskConical, Stethoscope, Activity, Pill, Syringe, ClipboardList, AlertCircle, ShieldAlert, ChevronRight, Lock, CheckCircle2, Clock, } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { fetchTimelineRecords, fetchConsents, searchPatientByPatientId, requestDoctorConsent, } from "../../api/client";
 import { TransferModal } from "./TransferModal";
@@ -17,7 +17,6 @@ const RESOURCE_TYPE_FILTERS = [
     { id: "Encounter", label: "Encounters", icon: Stethoscope },
     { id: "Observation", label: "Observations", icon: Activity },
     { id: "MedicationRequest", label: "Prescriptions", icon: Pill },
-    { id: "MedicationDispense", label: "Dispenses", icon: PackageCheck },
     { id: "Immunization", label: "Immunizations", icon: Syringe },
     { id: "DocumentReference", label: "Documents", icon: FileText },
     { id: "ServiceRequest", label: "Orders", icon: ClipboardList },
@@ -108,7 +107,6 @@ export const PatientTimelineView = () => {
                     "DiagnosticReport",
                     "Observation",
                     "MedicationRequest",
-                    "MedicationDispense",
                     "Encounter",
                     "Immunization",
                     "DocumentReference",
@@ -216,7 +214,7 @@ export const PatientTimelineView = () => {
     }, [records]);
     // Role Block Checks (DAL Policy Enforcement)
     const isAdminBlocked = user?.role === "admin";
-    const isLabOrPharmacyBlocked = user?.role === "laboratory" || user?.role === "pharmacy";
+    const isLabBlocked = user?.role === "laboratory";
     if (isAdminBlocked) {
         return (<div className="space-y-6">
         <PageHeader title="Patient Health Records Timeline" breadcrumb="Portal / Clinical Records" description="Longitudinal FHIR R4 document bundles and diagnostic history." badge={<Badge variant="danger" size="sm">DAL Policy: Denied</Badge>}/>
@@ -235,7 +233,7 @@ export const PatientTimelineView = () => {
         </Card>
       </div>);
     }
-    if (isLabOrPharmacyBlocked) {
+    if (isLabBlocked) {
         return (<div className="space-y-6">
         <PageHeader title="Patient Health Records Timeline" breadcrumb="Portal / Clinical Records" description="Longitudinal FHIR R4 document bundles and diagnostic history." badge={<Badge variant="danger" size="sm">DAL Policy: Denied</Badge>}/>
         <Card className="border-amber-200 bg-amber-50/40">
@@ -247,7 +245,7 @@ export const PatientTimelineView = () => {
               403 Forbidden — Resource Outside Authorized Scope
             </h3>
             <p className="text-xs text-amber-800 max-w-md mb-6 leading-relaxed">
-              Your role (<strong>{user?.role}</strong>) does not have authorization to browse general longitudinal medical records. Access is restricted exclusively to assigned specimen intake or pharmacy dispensing.
+              Your role (<strong>{user?.role}</strong>) does not have authorization to browse general longitudinal medical records. Access is restricted exclusively to assigned diagnostic orders and specimen intake.
             </p>
           </CardContent>
         </Card>
@@ -263,8 +261,6 @@ export const PatientTimelineView = () => {
                 return <Activity className="w-4 h-4 text-purple-600"/>;
             case "MedicationRequest":
                 return <Pill className="w-4 h-4 text-amber-600"/>;
-            case "MedicationDispense":
-                return <PackageCheck className="w-4 h-4 text-emerald-600"/>;
             case "Immunization":
                 return <Syringe className="w-4 h-4 text-rose-600"/>;
             case "DocumentReference":
@@ -285,8 +281,6 @@ export const PatientTimelineView = () => {
                 return "teal";
             case "MedicationRequest":
                 return "warning";
-            case "MedicationDispense":
-                return "success";
             case "Immunization":
                 return "danger";
             case "DocumentReference":

@@ -158,8 +158,6 @@ export const GlassNavbar = ({ currentRoute, onNavigate, healthData: _healthData,
                 return "Doctor · HPR";
             case "laboratory":
                 return "Lab · HFR";
-            case "pharmacy":
-                return "Pharmacy · HFR";
             case "admin":
                 return "Admin";
             default:
@@ -217,9 +215,6 @@ export const GlassNavbar = ({ currentRoute, onNavigate, healthData: _healthData,
             })
                 .filter(Boolean);
         }
-        if (role === "pharmacy") {
-            return baseItems.filter((item) => ["landing", "dashboard", "prescriptions", "records", "access", "notifications"].includes(item.id));
-        }
         if (role === "admin") {
             const adminOrder = ["landing", "dashboard", "notifications"];
             return adminOrder
@@ -240,7 +235,7 @@ export const GlassNavbar = ({ currentRoute, onNavigate, healthData: _healthData,
                 .filter(Boolean);
         }
         if (!role || role === "patient") {
-            const patientOrder = ["landing", "dashboard", "consents", "prescriptions"];
+            const patientOrder = ["landing", "dashboard", "consents"];
             return patientOrder
                 .map((id) => baseItems.find((b) => b.id === id))
                 .filter(Boolean);

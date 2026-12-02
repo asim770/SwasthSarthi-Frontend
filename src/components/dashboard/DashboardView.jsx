@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import { Clock, Copy, Check, Search, AlertCircle, ShieldCheck, FlaskConical, Stethoscope, Activity, FileText, Download, Upload, ChevronRight, Pill, Droplet, Lock, } from "lucide-react";
+import { Clock, Copy, Check, Search, AlertCircle, ShieldCheck, FlaskConical, Stethoscope, Activity, FileText, Download, Upload, ChevronRight, Pill, Lock, Paperclip, } from "lucide-react";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
 import { useAuth } from "../../context/AuthContext";
 import { fetchPatientComprehensiveInfo, approveConsent, denyConsent, } from "../../api/client";
+import { ClinicalReportSections } from "../records/FhirResourceModal";
+import { extractLabObservations } from "../records/reportUtils";
 export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, onSelectConsent: _onSelectConsent, onNavigateRoute, records: _fallbackRecords, consents: _fallbackConsents, }) => {
     const { user } = useAuth();
     const [activeTab, setActiveTab] = useState("labs");
@@ -88,11 +90,15 @@ export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, o
             .replace(/</g, "&lt;")
             .replace(/>/g, "&gt;")
             .replace(/"/g, "&quot;");
-        const results = Array.isArray(report?.clinicalData?.results) ? report.clinicalData.results : [];
+        const results = extractLabObservations(report?.clinicalData, report);
+        const testCategory = report?.clinicalData?.testCategory || "";
+        const technician = report?.clinicalData?.technicianName || report?.submittedBy || "";
+        const notes = report?.clinicalData?.notes || "";
+        const attachmentName = report?.clinicalData?.documentAttachment?.title || report?.clinicalData?.pdfAttachment || report?.documentAttachment?.title || "";
         const rowsHtml = results
-            .map((r) => `<tr><td>${esc(r.test || r.parameter || r.analyte)}</td><td><strong>${esc(r.value)}</strong></td><td>${esc(r.unit || "—")}</td><td>${esc(r.referenceRange || r.refRange || "—")}</td><td>${esc(r.flag || "Normal")}</td></tr>`)
+            .map((r) => `<tr><td>${esc(r.name)}${r.code ? ` <small style="color:#69655E">(${esc(r.code)})</small>` : ""}</td><td><strong>${esc(r.value)}</strong></td><td>${esc(r.unit || "—")}</td><td>${esc(r.referenceRange || "—")}</td><td>${esc(r.interpretation || "Normal")}</td></tr>`)
             .join("");
-        const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(report.title)}</title><style>body{font-family:system-ui,sans-serif;padding:32px;color:#191817;max-width:860px;margin:auto}h1{margin:0 0 6px;color:#0F766E}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #D0E5E1;padding:8px 10px;text-align:left;font-size:13px}th{background:#F0F7F6}.meta{font-size:13px;color:#5C574F;margin-bottom:16px}</style></head><body><h1>SwaasthSaarthi Verified Diagnostic Report</h1><div class="meta"><div><strong>Patient:</strong> ${esc(displayName)} (${esc(currentPatientId)})</div><div><strong>Test:</strong> ${esc(report.title)}</div><div><strong>Laboratory:</strong> ${esc(report.provider)}</div><div><strong>Date:</strong> ${esc(report.date)}</div></div><p>${esc(report.summary)}</p>${results.length > 0 ? `<table><thead><tr><th>Parameter</th><th>Observed Value</th><th>Unit</th><th>Reference Range</th><th>Flag</th></tr></thead><tbody>${rowsHtml}</tbody></table>` : ""}</body></html>`;
+        const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(report.title)}</title><style>body{font-family:system-ui,sans-serif;padding:32px;color:#191817;max-width:860px;margin:auto}h1{margin:0 0 6px;color:#0F766E}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #D0E5E1;padding:8px 10px;text-align:left;font-size:13px}th{background:#F0F7F6}.meta{font-size:13px;color:#5C574F;margin-bottom:16px;line-height:1.6}.notes{margin-top:12px;padding:10px 12px;background:#F8FBFA;border:1px solid #D0E5E1;font-size:13px}</style></head><body><h1>SwaasthSaarthi Verified Diagnostic Report</h1><div class="meta"><div><strong>Patient:</strong> ${esc(displayName)} (${esc(currentPatientId)})</div><div><strong>Test:</strong> ${esc(report.title)}${testCategory ? ` (${esc(testCategory)})` : ""}</div><div><strong>Laboratory:</strong> ${esc(report.provider)}</div><div><strong>Technician / Verified By:</strong> ${esc(technician)}</div><div><strong>Date:</strong> ${esc(report.date)}</div>${attachmentName ? `<div><strong>Attached Document:</strong> ${esc(attachmentName)}</div>` : ""}</div><p>${esc(report.summary)}</p>${notes && notes !== report.summary ? `<div class="notes"><strong>Lab Notes:</strong> ${esc(notes)}</div>` : ""}${results.length > 0 ? `<table><thead><tr><th>Parameter</th><th>Observed Value</th><th>Unit</th><th>Reference Range</th><th>Interpretation</th></tr></thead><tbody>${rowsHtml}</tbody></table>` : ""}</body></html>`;
         const blob = new Blob([html], { type: "text/html;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
@@ -146,25 +152,6 @@ export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, o
                     clinicalData: { medications: rx.medications, instructions: rx.medications?.[0]?.instructions },
                     isDoctorReviewed: true,
                     raw: rx,
-                });
-            });
-        }
-        // Add Dispensing Events
-        if (liveInfo?.dispensingEvents && Array.isArray(liveInfo.dispensingEvents)) {
-            liveInfo.dispensingEvents.forEach((ev) => {
-                list.push({
-                    id: ev.dispenseId || `DISP-${ev._id}`,
-                    title: `Medication Dispensed: ${ev.medicineName || "Prescription Fulfillment"}`,
-                    category: "MedicationDispense",
-                    submittedBy: ev.pharmacistName || "Dispensing Pharmacist",
-                    provider: ev.pharmacyFacility || "Network Pharmacy",
-                    date: ev.dispensedAt ? new Date(ev.dispensedAt).toISOString().split("T")[0] : "",
-                    time: ev.dispensedAt ? new Date(ev.dispensedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "02:15 PM",
-                    status: "FULFILLED",
-                    summary: `Quantity: ${ev.quantityDispensed} units (Batch: ${ev.batchNumber || "VERIFIED"}). ${ev.notes || ""}`,
-                    clinicalData: { batchNumber: ev.batchNumber, quantity: ev.quantityDispensed, notes: ev.notes },
-                    isDoctorReviewed: false,
-                    raw: ev,
                 });
             });
         }
@@ -233,8 +220,6 @@ export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, o
                 return { label: "Consultation", icon: Stethoscope, color: "text-[#0F766E] bg-[#E4F1EE] border-[#0F766E]/25" };
             case "MedicationRequest":
                 return { label: "Prescription", icon: Pill, color: "text-teal-900 bg-teal-50 border-teal-200" };
-            case "MedicationDispense":
-                return { label: "Dispensing", icon: Droplet, color: "text-emerald-900 bg-emerald-50 border-emerald-200" };
             case "DocumentReference":
                 return { label: "Medical Report", icon: FileText, color: "text-[#0F766E] bg-[#F0F7F6] border-[#D0E5E1]" };
             case "Immunization":
@@ -552,7 +537,6 @@ export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, o
                 { id: "DiagnosticReport", label: "Labs" },
                 { id: "Encounter", label: "Consults" },
                 { id: "MedicationRequest", label: "Rx" },
-                { id: "MedicationDispense", label: "Dispense" },
                 { id: "DocumentReference", label: "Other Reports" },
                 { id: "Immunization", label: "Immunizations" },
             ].map((chip) => (<button key={chip.id} type="button" onClick={() => setSelectedCategory(chip.id)} className={`px-2.5 py-1 text-[11px] font-semibold cursor-pointer transition-all border ${selectedCategory === chip.id
@@ -657,24 +641,38 @@ export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, o
                 <FlaskConical className="w-9 h-9 mx-auto text-[#B6D6D0]"/>
                 <p className="font-semibold text-xs text-[#191817]">No diagnostic laboratory reports on file.</p>
                 <p className="text-[11px] text-[#7A746B]">Diagnostic reports will be synced here when uploaded by accredited laboratories.</p>
-              </div>) : (labReports.map((report) => (<div key={report.id} className="p-5 border border-[#D0E5E1] bg-white space-y-4 shadow-2xs">
+              </div>) : (labReports.map((report) => {
+                const reportObs = extractLabObservations(report.clinicalData, report);
+                const reportCategory = report.clinicalData?.testCategory;
+                const reportTech = report.clinicalData?.technicianName;
+                const reportNotes = report.clinicalData?.notes;
+                const reportAttachment = report.clinicalData?.documentAttachment?.title || report.clinicalData?.pdfAttachment || report.documentAttachment?.title;
+                return (<div key={report.id} className="p-5 border border-[#D0E5E1] bg-white space-y-4 shadow-2xs">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#D0E5E1]">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="font-editorial-serif font-bold text-sm sm:text-base text-[#191817]">
                           {report.title}
                         </h3>
+                        {reportCategory && (<span className="px-2 py-0.5 bg-[#F0F7F6] text-[#0F766E] font-mono font-bold text-[10px] border border-[#D0E5E1] uppercase">
+                            {reportCategory}
+                          </span>)}
                         <span className="px-2 py-0.5 bg-emerald-50 text-emerald-800 font-bold text-[10px] border border-emerald-200 uppercase tracking-wider flex items-center gap-1">
                           <Check className="w-2.5 h-2.5 text-emerald-600"/>
-                          ABDM VALIDATED
+                          VERIFIED LAB REPORT
                         </span>
                       </div>
                       <div className="text-[11px] text-[#5C574F]">
                         Accredited Diagnostic Facility: <strong className="text-[#191817]">{report.provider}</strong> • Sample Date: <span className="font-mono font-bold text-[#0F766E]">{report.date}</span>
+                        {reportTech ? <> • Technician: <strong className="text-[#191817]">{reportTech}</strong></> : null}
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <button type="button" onClick={() => setActiveDetailRecord(report)} className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-[#F0F7F6] text-[#191817] font-semibold border border-[#B6D6D0] hover:border-[#0F766E] rounded-none cursor-pointer text-xs shadow-2xs transition-colors">
+                        <span>Inspect Full Report</span>
+                        <ChevronRight className="w-3.5 h-3.5"/>
+                      </button>
                       <button type="button" onClick={() => handleDownloadLabReport(report)} className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#0F766E] hover:bg-[#0D655E] text-white font-semibold border border-[#0F766E] rounded-none cursor-pointer text-xs shadow-2xs transition-colors">
                         <Download className="w-3.5 h-3.5"/>
                         <span>Download Report</span>
@@ -682,8 +680,21 @@ export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, o
                     </div>
                   </div>
 
-                  {/* Structured Laboratory Results Table or Summary */}
-                  {Array.isArray(report.clinicalData?.results) && report.clinicalData.results.length > 0 ? (<div className="overflow-x-auto border border-[#D0E5E1]">
+                  {/* Summary & Notes */}
+                  <div className="p-3.5 bg-[#F8FBFA] border border-[#D0E5E1] space-y-1.5 text-xs">
+                    <span className="text-[10px] text-[#7A746B] uppercase font-mono font-bold block">
+                      Diagnostic Findings &amp; Impression
+                    </span>
+                    <p className="text-[#191817] leading-relaxed">
+                      {report.summary || "Diagnostic report verified by laboratory."}
+                    </p>
+                    {reportNotes && reportNotes !== report.summary && (<p className="text-[#5C574F] text-[11px] pt-1 border-t border-[#D0E5E1]/70">
+                        <strong className="text-[#191817]">Lab Notes:</strong> {reportNotes}
+                      </p>)}
+                  </div>
+
+                  {/* Structured Laboratory Results Table */}
+                  {reportObs.length > 0 && (<div className="overflow-x-auto border border-[#D0E5E1]">
                       <table className="w-full text-left border-collapse text-xs bg-white">
                         <thead>
                           <tr className="bg-[#F0F7F6] border-b border-[#D0E5E1] text-[#7A746B] uppercase font-mono text-[10px]">
@@ -695,29 +706,32 @@ export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, o
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-[#D0E5E1] font-editorial-sans">
-                          {report.clinicalData.results.map((row, rIdx) => (<tr key={rIdx} className="hover:bg-[#F8FBFA]">
-                              <td className="py-2.5 px-3 font-semibold text-[#191817]">{row.test || row.parameter || row.analyte}</td>
+                          {reportObs.map((row, rIdx) => (<tr key={rIdx} className="hover:bg-[#F8FBFA]">
+                              <td className="py-2.5 px-3 font-semibold text-[#191817]">
+                                <div>{row.name}</div>
+                                {row.code && <div className="text-[10px] font-mono text-[#7A746B]">{row.code}</div>}
+                              </td>
                               <td className="py-2.5 px-3 font-mono font-bold text-[#191817]">{row.value}</td>
                               <td className="py-2.5 px-3 font-mono text-[#5C574F]">{row.unit || "—"}</td>
-                              <td className="py-2.5 px-3 text-[#5C574F]">{row.referenceRange || row.refRange || "—"}</td>
-                              <td className="py-2.5 px-3">{getAbnormalFlagBadge(row.flag || row.status)}</td>
+                              <td className="py-2.5 px-3 text-[#5C574F]">{row.referenceRange || "—"}</td>
+                              <td className="py-2.5 px-3">{getAbnormalFlagBadge(row.interpretation)}</td>
                             </tr>))}
                         </tbody>
                       </table>
-                    </div>) : (<div className="p-4 bg-[#F8FBFA] border border-[#D0E5E1] space-y-1.5 text-xs">
-                      <span className="text-[10px] text-[#7A746B] uppercase font-mono font-bold block">
-                        Diagnostic Findings &amp; Summary
-                      </span>
-                      <p className="text-[#191817] leading-relaxed">
-                        {report.summary || "Diagnostic report verified by laboratory."}
-                      </p>
                     </div>)}
 
                   <div className="p-3.5 bg-[#F8FBFA] border border-[#D0E5E1] text-[11px] text-[#5C574F] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <span>Reporting Facility: <strong className="text-[#191817]">{report.provider}</strong></span>
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <span>Reporting Facility: <strong className="text-[#191817]">{report.provider}</strong></span>
+                      {reportAttachment && (<span className="inline-flex items-center gap-1 px-2 py-0.5 bg-white border border-[#D0E5E1] font-mono text-[10px] text-[#0F766E]">
+                          <Paperclip className="w-3 h-3"/>
+                          {reportAttachment}
+                        </span>)}
+                    </div>
                     <span className="font-semibold text-[#191817]">Submitted by: {report.submittedBy}</span>
                   </div>
-                </div>)))}
+                </div>);
+            }))}
           </div>
         </div>)}
 
@@ -812,34 +826,13 @@ export const DashboardView = ({ onOpenUpload, onSelectRecord: _onSelectRecord, o
       {/* ========================================================================= */}
       {/* 3. RECORD DETAILS MODAL                                                   */}
       {/* ========================================================================= */}
-      {activeDetailRecord && (<Dialog isOpen={!!activeDetailRecord} onClose={() => setActiveDetailRecord(null)} title={activeDetailRecord.title} description={`Record ID: ${activeDetailRecord.id} • Category: ${activeDetailRecord.category}`} maxWidth="lg">
+      {activeDetailRecord && (<Dialog isOpen={!!activeDetailRecord} onClose={() => setActiveDetailRecord(null)} title={activeDetailRecord.title} description={`Record ID: ${activeDetailRecord.id} • Care Context: ${activeDetailRecord.raw?.careContextId || "—"}`} maxWidth="xl">
           <div className="space-y-4 font-editorial-sans text-xs">
-            <div className="p-4 bg-[#F8FBFA] border border-[#D0E5E1] space-y-2 text-[#5C574F]">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <div><strong className="text-[#191817]">Submitted By:</strong> {activeDetailRecord.submittedBy}</div>
-                <div><strong className="text-[#191817]">Healthcare Facility:</strong> {activeDetailRecord.provider}</div>
-                <div><strong className="text-[#191817]">Timestamp:</strong> {activeDetailRecord.date} at {activeDetailRecord.time}</div>
-                <div>
-                  <strong className="text-[#191817]">Clinical Status:</strong>{" "}
-                  <span className="font-mono uppercase font-bold text-[#0F766E] bg-white px-2 py-0.5 border border-[#D0E5E1]">
-                    {activeDetailRecord.status}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-4 bg-white border border-[#D0E5E1] space-y-1.5">
-              <span className="font-bold block text-[#191817] text-xs">Clinical Summary &amp; Findings:</span>
-              <p className="text-[#5C574F] leading-relaxed text-xs">{activeDetailRecord.summary}</p>
-            </div>
-
-            {/* Additional structured data if present */}
-            {activeDetailRecord.clinicalData && Object.keys(activeDetailRecord.clinicalData).length > 0 && (<div className="p-4 bg-[#F8FBFA] border border-[#D0E5E1] space-y-2">
-                <span className="font-bold block text-[#191817] text-xs">Structured Artifact Metadata:</span>
-                <pre className="text-[11px] font-mono bg-white p-3 border border-[#D0E5E1] overflow-x-auto text-[#191817]">
-                  {JSON.stringify(activeDetailRecord.clinicalData, null, 2)}
-                </pre>
-              </div>)}
+            <ClinicalReportSections record={{
+                ...activeDetailRecord,
+                resourceType: activeDetailRecord.category,
+                careContextId: activeDetailRecord.raw?.careContextId,
+            }}/>
 
             <div className="flex justify-end gap-2 pt-3 border-t border-[#D0E5E1]">
               <Button type="button" variant="secondary" size="sm" className="rounded-none" onClick={() => setActiveDetailRecord(null)}>
