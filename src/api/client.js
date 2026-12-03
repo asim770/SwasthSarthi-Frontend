@@ -212,16 +212,25 @@ export async function resendEmailVerification(payload) {
     });
 }
 /**
- * Request password reset OTP for a Patient ID or registered email
+ * Request password reset OTP for a registered email address
  */
-export async function forgotPassword(identifier) {
+export async function forgotPassword(email) {
     return apiRequest("/auth/forgot-password", {
         method: "POST",
-        body: JSON.stringify({ identifier }),
+        body: JSON.stringify({ email }),
     });
 }
 /**
- * Complete password reset using verified OTP and new password
+ * Verify 6-digit password reset OTP and obtain single-use reset challenge token
+ */
+export async function verifyResetOtp(payload) {
+    return apiRequest("/auth/verify-reset-otp", {
+        method: "POST",
+        body: JSON.stringify(payload),
+    });
+}
+/**
+ * Complete password reset using verified resetToken and new password
  */
 export async function resetPassword(payload) {
     return apiRequest("/auth/reset-password", {
